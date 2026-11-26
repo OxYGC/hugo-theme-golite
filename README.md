@@ -18,6 +18,7 @@ GoLite 从 Hugo Book 与 SeoTax 一脉相承，把「文档站的分层导航」
 <img width="1802" height="1026" alt="image" src="https://github.com/user-attachments/assets/3a47f89f-936c-40fa-b270-2665a8db806a" />
 
 
+<img width="1794" height="1032" alt="ig" src="https://github.com/user-attachments/assets/a23313ee-87c0-49dc-983a-3b9bcec6a659" />
 
 
 

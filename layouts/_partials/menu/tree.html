@@ -1,0 +1,19 @@
+{{- /* refine D1: 递归渲染一个 section 的子页为树形层级列表。
+       Node = 当前 section 页，Current = 当前渲染页（用于叶节点选中态）。
+       子目录（section）作为可展开父节点，普通文章作为叶节点。 */ -}}
+{{- $node := .Node -}}
+{{- $current := .Current -}}
+<ul class="menu-tree-list">
+  {{- range $node.Pages -}}
+    {{- if eq .Kind "section" -}}
+    <li class="menu-tree-branch">
+      <span class="menu-tree-group">{{ .LinkTitle }}</span>
+      {{ partial "menu/tree" (dict "Node" . "Current" $current) }}
+    </li>
+    {{- else -}}
+    <li class="menu-tree-leaf">
+      <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $current.RelPermalink }} class="active"{{ end }}>{{ .LinkTitle }}</a>
+    </li>
+    {{- end -}}
+  {{- end -}}
+</ul>

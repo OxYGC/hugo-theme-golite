@@ -1,0 +1,526 @@
+{{ "<!--" | safeHTML }}
+Made with Miny Theme
+https://github.com/minyeamer/hugo-miny
+{{ "-->" | safeHTML }}
+
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{{- if hugo.IsProduction | and (ne .Params.robotsNoIndex true) }}
+<meta name="robots" content="index, follow">
+{{- else }}
+<meta name="robots" content="noindex, nofollow">
+{{- end }}
+
+<meta name="author" content="{{ partial `meta/author.html` . }}">
+<meta name="keywords" content="{{ partial `meta/keywords.html` . }}">
+<meta name="description" content="{{ partial `meta/description.html` . }}">
+
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#343a40">
+<meta name="color-scheme" content="light dark">
+
+{{- /* Favicons */ -}}
+{{- partial "meta/favicons.html" . }}
+
+{{- /* Search Engine Verification Tags */ -}}
+{{- partial "meta/search-engine.html" . }}
+
+{{- /* SEO: OpenGraph tags */ -}}
+{{- partial "meta/seo/opengraph.html" . }}
+
+{{- /* SEO: Twitter Cards */ -}}
+{{- partial "meta/seo/twitter-cards.html" . }}
+
+{{- /* SEO: Schema.org JSON-LD */ -}}
+{{- partial "meta/seo/schema-json.html" . }}
+
+{{- /* Prevents menu flash by applying stored state before rendering */ -}}
+<script>
+(function() {
+  const menuBreakpoint = 256 + 768 * 1.3;
+  if (window.innerWidth > menuBreakpoint) {
+    if (localStorage.getItem('menu-expanded') === 'false') {
+      document.documentElement.classList.add('menu-initial-collapsed');
+    }
+  }
+})();
+</script>
+
+{{- /* Prevents marquee flash by applying stored preference before first paint */ -}}
+<script>
+(function() {
+  if (localStorage.getItem('marquee-enabled') === '0') {
+    document.documentElement.classList.add('marquee-off');
+  }
+})();
+</script>
+
+{{- /* polish D3: restore the music playing-state marker before first paint so
+       the logo gradient highlight does not flicker on load / reload */ -}}
+<script>
+(function() {
+  try {
+    if (localStorage.getItem('music-playing') === '1') {
+      document.documentElement.setAttribute('data-music-playing', 'true');
+    }
+  } catch (e) {}
+})();
+</script>
+
+<title>{{- partial "title" . -}}</title>
+
+<!-- Preload icon font for better CLS performance (placed early for faster loading) -->
+<link rel="preload" href="{{ `fonts/icomoon.woff?jrhayr` | relURL }}" as="font" type="font/woff">
+
+{{- $manifest := resources.Get "data/manifest.json" | resources.ExecuteAsTemplate "data/manifest.json" . }}
+<link rel="manifest" href="{{ $manifest.RelPermalink }}">
+<link rel="canonical" href="{{ if .Params.canonicalURL -}} {{ trim .Params.canonicalURL ` ` }} {{- else -}} {{ .Permalink }} {{- end }}">
+
+{{- range .Translations }}
+  <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" title="{{ partial `title` . }}">
+{{- end -}}
+
+<!-- Theme stylesheet, you can customize scss by creating `assets/css/custom.scss` in your website -->
+{{- $sassOptions := dict "transpiler" "dartsass" }}
+{{- $styles := resources.Get "main.scss" | resources.ExecuteAsTemplate "main.scss" . | css.Sass $sassOptions | resources.Minify | resources.Fingerprint }}
+<link rel="stylesheet" href="{{ partial `links/resource-precache` $styles }}" {{ template `integrity` $styles }}>
+
+<!-- Google Analytics -->
+{{- if and hugo.IsProduction .Site.Params.GoogleAnalytics.tagId }}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ .Site.Params.GoogleAnalytics.tagId }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '{{ .Site.Params.GoogleAnalytics.tagId }}');
+</script>
+{{- end -}}
+
+<!-- Service Worker -->
+{{- if .Site.Params.serviceWorker -}}
+  {{- $swJS := resources.Get "sw-register.js" | resources.ExecuteAsTemplate "sw.js" . | resources.Minify | resources.Fingerprint }}
+  <script defer src="{{ $swJS.RelPermalink }}" {{ template `integrity` $swJS }}></script>
+{{- end -}}
+
+<!-- RSS -->
+{{- with .OutputFormats.Get "rss" -}}
+  {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
+{{- end -}}
+
+{{- define `integrity` -}}
+  {{- if (urls.Parse .Permalink).Host -}}
+    integrity="{{ .Data.Integrity }}" crossorigin="anonymous"
+  {{- end -}}
+{{- end -}}
+
+<!-- highlight.js: Start -->
+<script>
+(function() {
+  const originalWarn = console.warn;
+  console.warn = function(...args) {
+    // Suppress only highlight.js security warnings
+    const stack = new Error().stack || '';
+    if (stack.includes('highlight.min.js') || 
+        stack.includes('highlightjs-line-numbers')) {
+      return;
+    }
+    // Display other warnings
+    originalWarn.apply(console, args);
+  };
+})();
+</script>
+
+<!-- https://highlightjs.org/ -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" crossorigin="anonymous"></script>
+<!-- Handlebars language support -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/handlebars.min.js" crossorigin="anonymous"></script>
+<!-- https://github.com/yauhenipakala/highlightjs-line-numbers.js -->
+<!-- https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.9.0/highlightjs-line-numbers.min.js -->
+<script defer src="{{ `highlightjs-line-numbers.min.js` | relURL }}"></script>
+
+<!-- Initialize highlight.js -->
+<script>
+/**
+ * polish D1: exposed so the SPA shell can (re)highlight code blocks that were
+ * swapped in without a full reload. Idempotent per block via hljs's own
+ * data-highlighted flag, so re-running on the same node is a no-op.
+ * @param {ParentNode} [root=document]
+ */
+window.goliteHighlightCode = function(root) {
+  if (typeof hljs === 'undefined') return;
+  root = root || document;
+
+  if (!window.goliteHighlightCode._alias && typeof hljs.registerAliases === 'function') {
+    hljs.registerAliases(['go-html', 'tpl', 'template'], { languageName: 'handlebars' });
+    window.goliteHighlightCode._alias = true;
+  }
+
+  var CDN = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/';
+  // Languages the site uses that are absent from highlight.js's default bundle.
+  // Loaded on demand so a page without them pays nothing.
+  var EXTRA_LANGS = ['solidity', 'powershell'];
+  var loading = window.goliteHighlightCode._loading || (window.goliteHighlightCode._loading = {});
+
+  function loadExtraLang(lang) {
+    if (!loading[lang]) {
+      loading[lang] = new Promise(function(resolve) {
+        var script = document.createElement('script');
+        script.src = CDN + lang + '.min.js';
+        script.async = true;
+        script.onload = function() { resolve(true); };
+        script.onerror = function() { resolve(false); };
+        document.head.appendChild(script);
+      });
+    }
+    return loading[lang];
+  }
+
+  function addLineNumbers(scope) {
+    if (typeof hljs.lineNumbersBlock !== 'function') return;
+    scope.querySelectorAll('.sc-codeblock pre code').forEach(function(block) {
+      // A block still waiting for its language module must stay untouched:
+      // numbering a raw block turns it into a table, and the later
+      // highlightElement() then flattens it into a single line.
+      if (!block.dataset.highlighted) return;
+      if (!block.classList.contains('hljs')) {
+        block.classList.add('hljs');
+      }
+      if (!block.querySelector('.hljs-ln')) {
+        hljs.lineNumbersBlock(block);
+      }
+    });
+  }
+
+  function highlightBlock(block) {
+    try { hljs.highlightElement(block); } catch (e) {}
+  }
+
+  // Highlight all code blocks within the scope.
+  root.querySelectorAll('pre code').forEach(function(block) {
+    if (block.dataset.highlighted) return;
+
+    var match = /language-([\w+.#-]+)/.exec(block.className);
+    var lang = match ? match[1] : '';
+
+    if (lang && !hljs.getLanguage(lang)) {
+      if (EXTRA_LANGS.indexOf(lang) !== -1) {
+        loadExtraLang(lang).then(function(ok) {
+          if (!ok) return;
+          highlightBlock(block);
+          addLineNumbers(block.closest('.sc-codeblock') || root);
+        });
+        return;
+      }
+      // Unknown language: render as plain text instead of warning + skipping.
+      block.className = block.className.replace(/language-[\w+.#-]+/, 'language-plaintext');
+    }
+
+    highlightBlock(block);
+  });
+
+  // Add line numbers to shortcode code blocks.
+  addLineNumbers(root);
+
+  // fix-post-code-highlight D3: highlight.js's bash grammar only tags comments,
+  // built-ins and variables, so `brew`, `choco`, `hugo` stay body-coloured and
+  // an install snippet reads as one flat wall of grey. Colour the leading word
+  // of each still-uncoloured line.
+  //
+  // highlightjs-line-numbers re-renders <code> from a setTimeout(0) tick, so the
+  // .hljs-ln table does not exist yet on this stack. Without the wait every
+  // shell block still looks table-less and the walk below finds nothing.
+  window.setTimeout(function() { enrichShellCommands(root); }, 0);
+};
+
+/**
+ * fix-post-code-highlight D3: colour the command word at the start of each
+ * shell line. Idempotent per block via data-golite-shell.
+ * @param {ParentNode} [scope=document]
+ */
+function enrichShellCommands(scope) {
+  scope = scope || document;
+  var SHELL_LANGS = { bash: 1, sh: 1, shell: 1, console: 1, zsh: 1 };
+  // Reserved words are left to the grammar: colouring `if` / `fi` as a command
+  // reads like a typo, and these are the only bash keywords hljs always tags.
+  var RESERVED = /^(if|then|else|elif|fi|for|while|do|done|case|esac|function|export|local|return|echo|set|unset|source|cd|read|exit|printf|alias|break|continue)$/;
+  var LEADING = /^(\s*)([A-Za-z][\w.:-]*)(?=\s|$)/;
+
+  var blocks = scope.querySelectorAll('.sc-codeblock[data-lang]');
+  Array.prototype.forEach.call(blocks, function(block) {
+    var lang = String(block.dataset.lang || '').toLowerCase();
+    if (!SHELL_LANGS[lang]) return;
+    if (block.dataset.goliteShell) return;
+
+    var code = block.querySelector('pre code');
+    if (!code) return;
+
+    var cells = block.querySelectorAll('.hljs-ln td.hljs-ln-code');
+    // The plugin only builds a table for 2+ lines, so a one-liner such as
+    // `hugo server -D --port 1313` stays a plain <code>. Treat that as a single
+    // line instead of skipping it; a multi-line block without a table means the
+    // line boundaries cannot be trusted, so leave it alone.
+    var lines = cells.length ? cells : [code];
+    if (!cells.length && code.textContent.indexOf('\n') !== -1) return;
+
+    Array.prototype.forEach.call(lines, function(cell) {
+      // hljs already painted the start of this line (comment, built-in, string),
+      // so the leading word is not a command word.
+      var node = cell.firstChild;
+      if (!node || node.nodeType !== 3) return;
+
+      var text = node.nodeValue;
+      var match = LEADING.exec(text);
+      if (!match) return;
+
+      var word = match[2];
+      if (RESERVED.test(word)) return;
+
+      var wordStart = match[0].length - word.length;
+      var after = text.slice(wordStart + word.length);
+      var span = document.createElement('span');
+      span.className = 'hljs-built_in golite-shell-cmd';
+      span.textContent = word;
+
+      // Reuse the existing text node for the leading whitespace so the copy
+      // button (textContent per line) still yields the original source.
+      node.nodeValue = text.slice(0, wordStart);
+      cell.insertBefore(span, node.nextSibling);
+      if (after) {
+        cell.insertBefore(document.createTextNode(after), span.nextSibling);
+      }
+    });
+
+    block.dataset.goliteShell = '1';
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  window.goliteHighlightCode(document);
+});
+</script>
+<!-- highlight.js: End -->
+
+{{- /* SPA navigation shell (polish D1): kill-switch + first-loaded re-entry registry.
+       page-swap.js must run before every content module so goliteRegisterInit exists. */ -}}
+<script>
+  window.siteSpa = window.siteSpa || {};
+  window.siteSpa.enabled = {{ ne .Site.Params.spa.enabled false }};
+</script>
+{{- $pageSwapJS := resources.Get "js/core/page-swap.js" | resources.ExecuteAsTemplate "js/core/page-swap.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $pageSwapJS }}" {{ template `integrity` $pageSwapJS }}></script>
+
+<!-- i18n: Start -->
+<script data-prefer-page-language="{{ gt (len hugo.Sites) 1 }}">
+  window.siteI18n = window.siteI18n || {};
+  window.siteI18n.defaultLang = '{{ .Site.Language.Lang }}';
+  window.siteI18n.preferPageLanguage = document.currentScript.dataset.preferPageLanguage === 'true';
+  // Keep the root site's existing preference key, but isolate sites hosted in subdirectories.
+  window.siteI18n.storageKey = (() => {
+    const siteBasePath = new URL('{{ .Site.BaseURL }}', window.location.href).pathname.replace(/\/+$/, '') || '/';
+    return siteBasePath === '/' ? 'site-language' : `site-language:${siteBasePath}`;
+  })();
+</script>
+
+<!-- i18n Data -->
+{{- $dataI18n := resources.Get "data/i18n.json" | resources.ExecuteAsTemplate "data/i18n.json" . | resources.Minify | resources.Fingerprint }}
+<script>
+  window.siteI18n.dataUrl = "{{ $dataI18n.RelPermalink }}";
+</script>
+
+<!-- i18n Core Functions (inline for immediate availability) -->
+<script>
+/**
+ * Initialize i18n translations.
+ * @returns {Promise<Map>}
+ */
+window.siteI18n.initData = function() {
+  if (window.siteI18n.data) {
+    return Promise.resolve(window.siteI18n.data);
+  }
+
+  return fetch(window.siteI18n.dataUrl)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    })
+    .then(data => {
+      window.siteI18n.data = data;
+      return window.siteI18n.data;
+    });
+};
+
+/**
+ * @param {Object} [translations={}]
+ * @returns {string} One of: stored preference, browser language, or Hugo default
+ */
+window.siteI18n.getLanguage = function(translations = window.siteI18n.data || {}) {
+  const stored = localStorage.getItem(window.siteI18n.storageKey);
+  if (stored && translations[stored]) {
+    return stored;
+  }
+
+  if (window.siteI18n.preferPageLanguage && translations[window.siteI18n.defaultLang]) {
+    return window.siteI18n.defaultLang;
+  }
+
+  const browserLang = (navigator.language || navigator.userLanguage).split('-')[0];
+  if (translations[browserLang]) {
+    return browserLang;
+  }
+
+  return translations[window.siteI18n.defaultLang] ? window.siteI18n.defaultLang : 'en';
+}
+
+/**
+ * Get translation for the given i18n id using the initial language.
+ * @param {string} id
+ * @param {string} [defaults='']
+ * @returns {string}
+ */
+window.siteI18n.translate = function(id, defaults = '') {
+  if (window.siteI18n.data) {
+    const lang = window.siteI18n.getLanguage();
+    const translations = window.siteI18n.data[lang];
+    if (translations && (id in translations)) {
+      return translations[id];
+    }
+  }
+  return defaults;
+}
+
+// Pre-load i18n data
+void window.siteI18n.initData().catch(() => {});
+</script>
+
+<!-- i18n DOM Handler -->
+{{- $i18nJS := resources.Get "js/core/i18n.js" | resources.ExecuteAsTemplate "js/core/i18n.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $i18nJS }}" {{ template `integrity` $i18nJS }}></script>
+<!-- i18n: End -->
+
+<!-- Scroll performance: downgrade frosted layers while scrolling -->
+{{- $scrollPerfJS := resources.Get "js/core/scroll-perf.js" | resources.ExecuteAsTemplate "js/core/scroll-perf.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $scrollPerfJS }}" {{ template `integrity` $scrollPerfJS }}></script>
+
+<!-- Scroll Progress Bar -->
+{{- $scrollProgressJS := resources.Get "js/partials/scroll-progress.js" | resources.ExecuteAsTemplate "js/partials/scroll-progress.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $scrollProgressJS }}" {{ template `integrity` $scrollProgressJS }}></script>
+
+<!-- Menu Toggle -->
+{{- $menuToggleJS := resources.Get "js/partials/menu-toggle.js" | resources.ExecuteAsTemplate "js/partials/menu-toggle.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $menuToggleJS }}" {{ template `integrity` $menuToggleJS }}></script>
+
+<!-- ToC Toggle -->
+{{- $tocToggleJS := resources.Get "js/partials/toc-toggle.js" | resources.ExecuteAsTemplate "js/partials/toc-toggle.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $tocToggleJS }}" {{ template `integrity` $tocToggleJS }}></script>
+
+<!-- Set color scheme - toggle dark/light theme -->
+{{- $setThemeJS := resources.Get "js/core/set-theme.js" | resources.ExecuteAsTemplate "js/core/set-theme.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $setThemeJS }}" {{ template `integrity` $setThemeJS }}></script>
+
+<!-- Code Copy -->
+{{- $copyCodeJS := resources.Get "js/shortcodes/copy-code.js" | resources.ExecuteAsTemplate "js/shortcodes/copy-code.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $copyCodeJS }}" {{ template `integrity` $copyCodeJS }}></script>
+
+<!-- Category Expand -->
+{{- $categoryExpandJS := resources.Get "js/partials/category-expand.js" | resources.ExecuteAsTemplate "js/partials/category-expand.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $categoryExpandJS }}" {{ template `integrity` $categoryExpandJS }}></script>
+
+<!-- ToC Highlight -->
+{{- $tocHighlightJS := resources.Get "js/partials/toc-highlight.js" | resources.ExecuteAsTemplate "js/partials/toc-highlight.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $tocHighlightJS }}" {{ template `integrity` $tocHighlightJS }}></script>
+
+<!-- Reading Time -->
+{{- $readingTimeJS := resources.Get "js/partials/reading-time.js" | resources.ExecuteAsTemplate "js/partials/reading-time.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $readingTimeJS }}" {{ template `integrity` $readingTimeJS }}></script>
+
+<!-- Top Bar Scroll State -->
+{{- $topbarJS := resources.Get "js/partials/topbar.js" | resources.ExecuteAsTemplate "js/partials/topbar.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $topbarJS }}" {{ template `integrity` $topbarJS }}></script>
+
+<!-- Toolbar (polish D4) -->
+{{- $toolbarJS := resources.Get "js/partials/toolbar.js" | resources.ExecuteAsTemplate "js/partials/toolbar.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $toolbarJS }}" {{ template `integrity` $toolbarJS }}></script>
+
+<!-- Footer Marquee -->
+{{- $marqueeJS := resources.Get "js/partials/footer-marquee.js" | resources.ExecuteAsTemplate "js/partials/footer-marquee.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $marqueeJS }}" {{ template `integrity` $marqueeJS }}></script>
+
+<!-- Settings Panel -->
+{{- $settingsJS := resources.Get "js/partials/settings.js" | resources.ExecuteAsTemplate "js/partials/settings.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $settingsJS }}" {{ template `integrity` $settingsJS }}></script>
+
+<!-- Sidebar Tab Tree (refine D1) -->
+{{- $menuTreeJS := resources.Get "js/partials/menu-tree.js" | resources.ExecuteAsTemplate "js/partials/menu-tree.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $menuTreeJS }}" {{ template `integrity` $menuTreeJS }}></script>
+
+<!-- Image Zoom -->
+{{- $imageZoomJS := resources.Get "js/shortcodes/image-zoom.js" | resources.ExecuteAsTemplate "js/shortcodes/image-zoom.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $imageZoomJS }}" {{ template `integrity` $imageZoomJS }}></script>
+
+<!-- Data Table -->
+{{- $dataTableJS := resources.Get "js/shortcodes/data-table.js" | resources.ExecuteAsTemplate "js/shortcodes/data-table.js" . | resources.Minify | resources.Fingerprint }}
+<script defer src="{{ partial `links/resource-precache` $dataTableJS }}" {{ template `integrity` $dataTableJS }}></script>
+
+<!-- Search: Start -->
+{{- if default true .Site.Params.search.enabled -}}
+  <script>
+    window.siteSearch = window.siteSearch || {};
+    window.siteSearch.engine = "{{ .Site.Params.search.engine | default "local" }}";
+  </script>
+
+  <!-- Search Data: Content -->
+  {{- $contentDataTarget := printf "data/content.%s.json" .Site.Language.Name -}}
+  {{- $dataContent := resources.Get "data/content.json" | resources.ExecuteAsTemplate $contentDataTarget . | resources.Minify | resources.Fingerprint }}
+  <script>
+    window.siteSearch.contentUrl = "{{ $dataContent.RelPermalink }}";
+  </script>
+
+  <!-- Search Data: Categories -->
+  {{- $categoriesDataTarget := printf "data/categories.%s.json" .Site.Language.Name -}}
+  {{- $dataCategories := resources.Get "data/categories.json" | resources.ExecuteAsTemplate $categoriesDataTarget . | resources.Minify | resources.Fingerprint }}
+  <script>
+    window.siteSearch.categoriesUrl = "{{ $dataCategories.RelPermalink }}";
+  </script>
+
+  <!-- Search Data: Tags -->
+  {{- $tagsDataTarget := printf "data/tags.%s.json" .Site.Language.Name -}}
+  {{- $dataTags := resources.Get "data/tags.json" | resources.ExecuteAsTemplate $tagsDataTarget . | resources.Minify | resources.Fingerprint }}
+  <script>
+    window.siteSearch.tagsUrl = "{{ $dataTags.RelPermalink }}";
+  </script>
+
+  <!-- Search Initialization -->
+  {{- $searchInitTarget := printf "js/search/init.%s.js" .Site.Language.Name -}}
+  {{- $searchInitJS := resources.Get "js/search/init.js" | resources.ExecuteAsTemplate $searchInitTarget . | resources.Minify | resources.Fingerprint }}
+  <!-- https://cdn.jsdelivr.net/npm/fuse.js@7.1.0 -->
+  <script defer src="{{ `fuse.min.js` | relURL }}"></script>
+  <script defer src="{{ partial `links/resource-precache` $searchInitJS }}" {{ template `integrity` $searchInitJS }}></script>
+
+  <!-- Search Input -->
+  {{- $searchInputTarget := printf "js/search/input.%s.js" .Site.Language.Name -}}
+  {{- $searchInputJS := resources.Get "js/search/input.js" | resources.ExecuteAsTemplate $searchInputTarget . | resources.Minify | resources.Fingerprint }}
+  <script defer src="{{ partial `links/resource-precache` $searchInputJS }}" {{ template `integrity` $searchInputJS }}></script>
+
+  {{- $searchListTarget := printf "js/search/list.%s.js" .Site.Language.Name -}}
+  {{- $searchListJS := resources.Get "js/search/list.js" | resources.ExecuteAsTemplate $searchListTarget . | resources.Minify | resources.Fingerprint }}
+  <!-- Expose the list module URL on every page so the SPA shell can lazy-load it
+       when navigating into /search from a non-search page. -->
+  <script>
+    window.siteSearch = window.siteSearch || {};
+    window.siteSearch.listUrl = "{{ partial `links/resource-precache` $searchListJS }}";
+  </script>
+  {{- if eq .Type "search" -}}
+    <script defer src="{{ partial `links/resource-precache` $searchListJS }}" {{ template `integrity` $searchListJS }}></script>
+  {{- end -}}
+{{- end -}}
+<!-- Search: End -->
+
+{{- /* SPA navigation shell (polish D1): loaded last so every content module has
+       registered its re-entry hook before the first possible swap. */ -}}
+{{- if ne .Site.Params.spa.enabled false -}}
+  {{- $spaShellJS := resources.Get "js/partials/spa-shell.js" | resources.ExecuteAsTemplate "js/partials/spa-shell.js" . | resources.Minify | resources.Fingerprint }}
+  <script defer src="{{ partial `links/resource-precache` $spaShellJS }}" {{ template `integrity` $spaShellJS }}></script>
+{{- end -}}

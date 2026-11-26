@@ -1,0 +1,19 @@
+{{ define "content" }}
+<article class="content-wrap markdown">
+  {{ $sort := default "newest" .Site.Params.posts.sort }}
+  {{ $pages := partialCached "pages/posts" (dict "Page" . "Sort" $sort) "posts" .Site.Language.Name $sort }}
+  {{ $paginate := .Paginate $pages 10 }}
+
+  {{/* 追加七 D38: no "site title + N posts" header on the home list; the sort
+       toggle (the only sort entry) stays, right-aligned above the list. */}}
+  {{ partial "post-list/sort-control.html" . }}
+
+  <div class="post-list">
+    {{ range $paginate.Pages }}
+      {{ partial "post-list/item.html" . }}
+    {{ end }}
+  </div>
+
+  {{ partial "pagination.html" $paginate }}
+</article>
+{{ end }}

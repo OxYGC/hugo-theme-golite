@@ -1,0 +1,25 @@
+{{- /* polish D2: persistent (SPA-safe) music player layer. Rendered at body
+       level, outside <main>, so an SPA page swap (which only replaces
+       .main-wrap / .site-toc) never unmounts the outchain iframe / audio
+       element. The marquee music button only toggles these containers'
+       visibility; the iframe is kept mounted so playback and progress
+       survive page swaps and collapse. */ -}}
+{{- $marquee := .Site.Params.marquee | default dict -}}
+{{- $music := $marquee.music | default dict -}}
+{{- $songId := $music.netease.songId | default "" -}}
+{{- $embed := and $songId ($music.netease.embed | default false) -}}
+{{- $tracks := $music.tracks | default slice -}}
+{{- $musicOn := and (ne $music.enabled false) (or $songId $tracks) -}}
+{{- if and $musicOn (not $embed) -}}
+  {{- if $songId -}}
+<div class="marquee-player"
+    aria-label="{{ i18n `marquee.music.tooltip` | default `Music playlist` }}"
+    data-i18n-id="marquee.music.tooltip" data-i18n-attrs="aria-label"></div>
+  {{- else -}}
+<div class="marquee-playlist"
+    aria-label="{{ i18n `marquee.music.tooltip` | default `Music playlist` }}"
+    data-i18n-id="marquee.music.tooltip" data-i18n-attrs="aria-label">
+  <ul class="marquee-playlist-list"></ul>
+</div>
+  {{- end -}}
+{{- end -}}

@@ -1,0 +1,73 @@
+@use "variables/defaults";
+
+// polish D4: configurable floating toolbar (bottom-right), replacing the
+// retired standalone .back-to-top. Vertical button group; each button shares
+// the surface / shadow / radius recipe so the group reads as one object.
+.toolbar {
+  position: fixed;
+  // polish D8: pull the group in from the viewport corner so it reads as
+  // "upper right, inset" instead of hugging the bottom-right edge.
+  right: defaults.space(48);
+  // Avoid the fixed bottom marquee bar; drops to the edge when it is hidden
+  // (its height variable collapses to 0).
+  bottom: calc(var(--marquee-height) + #{defaults.space(48)});
+  z-index: defaults.z-index(toolbar);
+
+  display: flex;
+  flex-direction: column;
+  gap: defaults.space(8);
+  pointer-events: none; // let the group container pass clicks; buttons opt back in
+}
+
+.toolbar-btn {
+  pointer-events: auto;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--gray-200);
+  border-radius: 50%;
+  background: var(--surface-background);
+  color: var(--icon-color);
+  cursor: pointer;
+  box-shadow: 0 4px 16px var(--box-shadow);
+  transition: color 0.2s ease, background 0.2s ease;
+
+  svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  i {
+    font-size: defaults.font-size(20);
+    line-height: 1;
+  }
+
+  &:hover {
+    color: var(--color-link);
+    background: var(--gray-100);
+  }
+
+  // Scroll-state visibility. Collapsed out of the flex column entirely so a
+  // hidden button leaves no empty placeholder in the group.
+  &.is-hidden {
+    display: none;
+  }
+}
+
+// Narrow viewports: shrink slightly and keep the same inset relationship to the
+// corner so the group never overlaps content or the marquee controls.
+@media screen and (max-width: 480px) {
+  .toolbar {
+    right: defaults.space(24);
+    bottom: calc(var(--marquee-height) + #{defaults.space(32)});
+  }
+
+  .toolbar-btn {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}

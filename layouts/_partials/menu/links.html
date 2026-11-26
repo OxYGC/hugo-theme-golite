@@ -1,0 +1,23 @@
+<div class="menu-links">
+  <a href="{{ .Site.Params.social.github }}" target="_blank" id="github-link" title="GitHub" {{ if not .Site.Params.social.github }}class="disabled"{{ end }}>
+    <i class="icon-github"></i>
+  </a>
+
+  <a href="{{ `categories/` | relLangURL }}"
+      id="categories-link"
+      title="{{ i18n `categories.terms.title` | default `Categories` }}"
+      aria-label="{{ i18n `categories.terms.title` | default `Categories` }}"
+      data-i18n-id="categories.terms.title"
+      data-i18n-attrs="title,aria-label">
+    <i class="icon-folder"></i>
+  </a>
+
+  <a href="{{ `tags/` | relLangURL }}"
+      id="tags-link"
+      title="{{ i18n `tags.terms.title` | default `Tags` }}"
+      aria-label="{{ i18n `tags.terms.title` | default `Tags` }}"
+      data-i18n-id="tags.terms.title"
+      data-i18n-attrs="title,aria-label">
+    <i class="icon-tags"></i>
+  </a>
+</div>

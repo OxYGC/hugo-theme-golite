@@ -1,0 +1,79 @@
+<header class="site-topbar" aria-label="{{ i18n `topbar.label` | default `Top bar` }}"
+    data-i18n-id="topbar.label" data-i18n-attrs="aria-label">
+  <div class="topbar-inner">
+    {{- /* refine D5: 站点标识可配置——logo 用 params.topbar.logo（缺省回落默认图标），
+           标题用 params.topbar.title（缺省回落 .Site.Title）。 */ -}}
+    {{- $brandTitle := .Site.Params.topbar.title | default .Site.Title -}}
+    <a class="topbar-brand" href="{{ .Site.Home.RelPermalink }}" title="{{ $brandTitle }}">
+      {{ with .Site.Params.topbar.logo }}
+      <img class="topbar-logo" src="{{ . }}" alt="{{ $brandTitle }}">
+      {{ else }}
+      <i class="icon-magic topbar-logo-icon"></i>
+      {{ end }}
+      <span class="topbar-title">{{ $brandTitle }}</span>
+    </a>
+
+    {{ if .Site.Menus.main }}
+    <nav class="topbar-nav">
+      {{ range .Site.Menus.main }}
+      {{ if .HasChildren }}
+      <div class="topbar-tab-group{{ if or ($.IsMenuCurrent `main` .) ($.HasMenuCurrent `main` .) }} active{{ end }}">
+        {{- /* refine D6: 带下拉的一级 Tab 点击直达首个子项（文章→博客、更多→推广），
+               保留 hover/focus-within 展开下拉；由 button 改为可导航的 a。 */ -}}
+        <a class="topbar-tab topbar-tab-parent"
+            href="{{ (index .Children 0).URL }}" aria-haspopup="true" aria-expanded="false">{{ .Name }}</a>
+        <ul class="topbar-dropdown" role="menu">
+          {{ range .Children }}
+          <li role="none">
+            <a role="menuitem" class="topbar-dropdown-item{{ if $.IsMenuCurrent `main` . }} active{{ end }}"
+                href="{{ .URL }}">{{ .Name }}</a>
+          </li>
+          {{ end }}
+        </ul>
+      </div>
+      {{ else }}
+      <a class="topbar-tab{{ if $.IsMenuCurrent `main` . }} active{{ end }}"
+          href="{{ .URL }}">{{ .Name }}</a>
+      {{ end }}
+      {{ end }}
+    </nav>
+    {{ end }}
+
+    <div class="topbar-actions">
+      {{ if default true .Site.Params.search.enabled }}
+      <div class="topbar-search"
+          id="search-input"
+          data-hotkeys="s/"
+          role="button"
+          tabindex="0"
+          aria-label="{{ i18n `search.action.label` | default `Search` }}"
+          data-i18n-id="search.action.label"
+          data-i18n-attrs="aria-label">
+        <i class="icon-search topbar-search-icon"></i>
+        <span class="topbar-search-placeholder" data-i18n-id="search.input.label" data-i18n-text='{"`/`": "$code"}'>
+          {{ $searchText := i18n "search.input.label" | default "Press `/` to search" }}
+          {{ (replace $searchText "`/`" "<code>/</code>") | safeHTML }}
+        </span>
+      </div>
+      {{ end }}
+
+      <button class="topbar-settings-toggle"
+          id="settings-toggle-button"
+          aria-label="{{ i18n `settings.title` | default `Settings` }}"
+          title="{{ i18n `settings.title` | default `Settings` }}"
+          aria-expanded="false"
+          aria-controls="settings-sheet"
+          data-i18n-id="settings.title"
+          data-i18n-attrs="aria-label,title">
+        <svg class="topbar-settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+
+      {{/* 追加五 D26: settings sheet moved to body level (baseof.html) so the
+           top bar's backdrop-filter cannot trap the fixed panel. */}}
+    </div>
+  </div>
+</header>

@@ -1,0 +1,111 @@
+<div class="giscus" id="giscus-container"></div>
+<script>
+  (function() {
+    var container = document.getElementById('giscus-container');
+    if (!container) return;
+
+    /**
+     * graceful-degrade D4/D7: collapse the whole comments region. Re-queried on
+     * every call so the SPA swap (fresh .comments-wrap) never inherits the
+     * previous page's hidden state, and repeated calls are a no-op.
+     */
+    function hideComments() {
+      container.setAttribute('hidden', '');
+      var wrap = document.querySelector('.comments-wrap');
+      if (wrap) wrap.setAttribute('hidden', '');
+      window.__goliteGiscusFailed = true;
+    }
+
+    var savedTheme = localStorage.getItem('hugo-dark-mode');
+    var isDark = (savedTheme === 'dark') ||
+      (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    function inject() {
+      var s = document.createElement('script');
+      s.src = 'https://giscus.app/client.js';
+      s.setAttribute('data-repo', '{{ .Site.Params.comments.giscus.repo }}');
+      s.setAttribute('data-repo-id', '{{ .Site.Params.comments.giscus.repoId }}');
+      s.setAttribute('data-category', '{{ .Site.Params.comments.giscus.category }}');
+      s.setAttribute('data-category-id', '{{ .Site.Params.comments.giscus.categoryId }}');
+      s.setAttribute('data-mapping', '{{ .Site.Params.comments.giscus.mapping | default "pathname" }}');
+      s.setAttribute('data-strict', '0');
+      s.setAttribute('data-reactions-enabled', '1');
+      s.setAttribute('data-emit-metadata', '0');
+      s.setAttribute('data-input-position', '{{ .Site.Params.comments.giscus.inputPosition | default "bottom" }}');
+      s.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      var storedLang = window.siteI18n.getLanguage(window.siteI18n.data);
+      s.setAttribute('data-lang', storedLang);
+      s.setAttribute('data-loading', 'lazy');
+      s.setAttribute('crossorigin', 'anonymous');
+      s.async = true;
+      // D6: the probe can pass and the script still fail in transit.
+      s.onerror = hideComments;
+      container.appendChild(s);
+    }
+
+    window.setGiscusLang = function(lang) {
+      var iframe = document.querySelector('iframe.giscus-frame');
+      if (iframe) {
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { lang: lang } } },
+          'https://giscus.app'
+        );
+      }
+    };
+
+    window.setGiscusTheme = function(theme) {
+      var iframe = document.querySelector('iframe.giscus-frame');
+      if (iframe) {
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: theme } } },
+          'https://giscus.app'
+        );
+      }
+    };
+
+    // D5: a successful probe is remembered for the document's lifetime, so the
+    // SPA shell does not re-probe on every swap. Failures are never cached, so
+    // a reader who regains connectivity gets comments back on the next page.
+    if (window.__goliteGiscusReachable) {
+      inject();
+      return;
+    }
+
+    if (typeof fetch !== 'function' || typeof Promise !== 'function') {
+      inject();
+      return;
+    }
+
+    var settled = false;
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function() {
+      if (settled) return;
+      settled = true;
+      if (controller) controller.abort();
+      hideComments();
+    }, 3500);
+
+    // D2: same origin + same path as the script we are about to load. no-cors
+    // is required (giscus sends no CORS headers) and no-cache forces a
+    // revalidation, which is what catches the "client.js came from the SW cache
+    // while giscus.app is actually blocked" case.
+    var init = { mode: 'no-cors', cache: 'no-cache' };
+    if (controller) init.signal = controller.signal;
+
+    fetch('https://giscus.app/client.js', init)
+      .then(function() {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        window.__goliteGiscusReachable = true;
+        inject();
+      })
+      .catch(function() {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        hideComments();
+      });
+  })();
+</script>
+<noscript>{{ i18n "comments.noscript.text" | default "Please enable JavaScript to view the comments." }}</noscript>

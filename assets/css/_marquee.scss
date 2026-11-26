@@ -1,0 +1,320 @@
+@use "variables/defaults";
+@use "glass";
+
+// Fixed bottom marquee bar: icon + value items scrolling seamlessly.
+$marquee-height: 2.5rem;
+$marquee-gap: 2.5rem;
+$marquee-duration: 40s;
+
+// Bar height exposed for body padding and sidebar layout; 0 when absent or switched off
+:root {
+  --marquee-height: 0rem;
+}
+
+html:not(.marquee-off):has(.site-marquee) {
+  --marquee-height: #{$marquee-height};
+}
+
+// Keep page content clear of the fixed marquee
+body:has(.site-marquee) {
+  padding-bottom: var(--marquee-height);
+}
+
+// User preference from the settings panel (class applied before first paint)
+html.marquee-off .site-marquee {
+  display: none;
+}
+
+.site-marquee {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  z-index: defaults.z-index(marquee);
+
+  display: flex;
+  align-items: stretch;
+  height: $marquee-height;
+  overflow: hidden;
+
+  // Frosted glass sharing the top bar recipe (D12)
+  @include glass.frosted(55%);
+  color: var(--gray-500);
+  border-top: 1px solid var(--gray-200);
+}
+
+// Clipping box for the scrolling track; sits left of the fixed dock
+.marquee-viewport {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+// Fixed music entry on the right (D13); track content never passes beneath it
+.marquee-dock {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+  height: 100%;
+  padding: 0 defaults.space(12);
+
+  border-left: 1px solid var(--gray-200);
+  color: var(--gray-800);
+}
+
+// refine D7: NetEase 常驻嵌入音乐位（embed=true）。固定宽框，高度与跑马灯栏齐平；
+// dock flex-shrink:0，加宽时左侧滚动轨道（flex:1）自动收缩，不重叠不穿破。
+.marquee-fixed {
+  display: flex;
+  align-items: center;
+  height: 100%;
+
+  .marquee-netease-frame {
+    display: block;
+    width: 260px;
+    height: 33px;
+    border: 0;
+    background: transparent;
+  }
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+
+  height: 100%;
+  width: max-content;
+}
+
+.marquee-ready .marquee-track {
+  animation: marquee-scroll $marquee-duration linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+
+  gap: $marquee-gap;
+  padding-right: $marquee-gap;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+
+  gap: defaults.space(6);
+
+  color: var(--gray-800);
+  font-size: defaults.font-size(14);
+  white-space: nowrap;
+
+  .marquee-icon {
+    width: defaults.space(16);
+    height: defaults.space(16);
+    flex-shrink: 0;
+  }
+
+  .marquee-value {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+button.marquee-music {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+
+  // 追加六 D31: transparent logo — color lives in the SVG gradient stroke itself
+  background: transparent;
+  cursor: pointer;
+
+  transition: transform 0.2s ease, filter 0.2s ease;
+
+  .marquee-icon {
+    width: defaults.space(16);
+    height: defaults.space(16);
+
+    // Solid fallback where url(#gradient) refs are unsupported
+    stroke: #ec4899;
+  }
+
+  @supports (stroke: url("#x")) {
+    .marquee-icon {
+      stroke: url(#marquee-music-gradient);
+    }
+  }
+
+  &:hover {
+    filter: brightness(1.15);
+    transform: scale(1.06);
+  }
+}
+
+// polish D3: playing state. The music logo turns into a solid colored-gradient
+// note (fill) with a soft glow + pulse, clearly distinct from the static
+// outline of the stop state. Source of truth is <html data-music-playing>, set
+// by footer-marquee.js (intent) and restored pre-paint from localStorage.
+html[data-music-playing="true"] .marquee-music {
+  .marquee-icon {
+    // Solid fallback where url(#gradient) refs are unsupported
+    fill: #ec4899;
+    animation: marquee-pulse 1.1s ease-in-out infinite;
+    filter: drop-shadow(0 0 3px rgba(236, 72, 153, 0.7));
+  }
+
+  @supports (stroke: url("#x")) {
+    .marquee-icon {
+      fill: url(#marquee-music-gradient);
+    }
+  }
+}
+
+@keyframes marquee-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-music-playing="true"] .marquee-music .marquee-icon {
+    animation: none;
+  }
+}
+
+// Mini playlist popup above the marquee bar.
+// position: fixed keeps it out of the bar's overflow clipping
+.marquee-playlist {
+  display: none;
+
+  position: fixed;
+  right: defaults.space(16);
+  bottom: calc(#{$marquee-height} + defaults.space(8));
+
+  // Above the ToC/body columns which sit lower in the stacking table
+  z-index: defaults.z-index(marquee);
+
+  min-width: 12rem;
+  max-width: 20rem;
+  max-height: 50vh;
+  overflow-y: auto;
+
+  padding: defaults.space(8);
+
+  background: var(--surface-background);
+  border: 1px solid var(--gray-200);
+  border-radius: defaults.radius(overlay);
+  box-shadow: 0 4px 16px var(--box-shadow);
+
+  &.active {
+    display: block;
+  }
+}
+
+.marquee-playlist-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+// 追加六 D31: outchain iframe container above the dock (external player mode).
+.marquee-player {
+  display: none;
+
+  position: fixed;
+  right: defaults.space(16);
+  bottom: calc(#{$marquee-height} + defaults.space(8));
+
+  z-index: defaults.z-index(marquee);
+
+  width: 280px;
+
+  background: var(--surface-background);
+  border: 1px solid var(--gray-200);
+  border-radius: defaults.radius(overlay);
+  box-shadow: 0 4px 16px var(--box-shadow);
+
+  &.active {
+    display: block;
+  }
+
+  iframe {
+    display: block;
+  }
+}
+
+.marquee-track-item {
+  display: flex;
+  align-items: center;
+
+  gap: defaults.space(8);
+
+  width: 100%;
+  padding: defaults.space(6) defaults.space(8);
+  border: none;
+  border-radius: defaults.radius(chip);
+
+  background: transparent;
+  color: var(--body-font-color);
+  font-size: defaults.font-size(14);
+  text-align: left;
+  cursor: pointer;
+
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: var(--gray-100);
+  }
+
+  &.active {
+    background: var(--gray-100);
+    font-weight: 600;
+  }
+
+  .marquee-track-name {
+    flex: 1;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .marquee-track-icon {
+    display: inline-flex;
+
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}

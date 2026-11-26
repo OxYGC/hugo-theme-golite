@@ -1,0 +1,61 @@
+{{- /* polish D4: configurable floating toolbar (bottom-right). Replaces the
+       retired standalone .back-to-top. Falls back to the three stock buttons
+       (top / bottom / mail) when params.toolbar.items is not configured.
+       Mail only renders when an email address is set. Zero image assets:
+       stock buttons use inline SVG, custom buttons reuse the icon font. */ -}}
+{{- $cfg := .Site.Params.toolbar | default dict -}}
+{{- $email := default "" $cfg.email -}}
+{{- $items := $cfg.items -}}
+{{- if not $items -}}
+  {{- $items = slice (dict "preset" "top") (dict "preset" "bottom") (dict "preset" "mail") -}}
+{{- end -}}
+<div class="toolbar" role="group"
+    aria-label="{{ i18n `toolbar.group.label` | default `Toolbar` }}"
+    data-i18n-id="toolbar.group.label" data-i18n-attrs="aria-label">
+  {{- range $items -}}
+    {{- $preset := .preset | default "" -}}
+    {{- if eq $preset "top" -}}
+    <button type="button" class="toolbar-btn toolbar-top is-hidden" data-action="top"
+        aria-label="{{ i18n `toolbar.top.tooltip` | default `Go to top` }}"
+        title="{{ i18n `toolbar.top.tooltip` | default `Go to top` }}"
+        data-i18n-id="toolbar.top.tooltip" data-i18n-attrs="aria-label,title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6"/>
+      </svg>
+    </button>
+    {{- else if eq $preset "bottom" -}}
+    <button type="button" class="toolbar-btn toolbar-bottom" data-action="bottom"
+        aria-label="{{ i18n `toolbar.bottom.tooltip` | default `Go to bottom` }}"
+        title="{{ i18n `toolbar.bottom.tooltip` | default `Go to bottom` }}"
+        data-i18n-id="toolbar.bottom.tooltip" data-i18n-attrs="aria-label,title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+    </button>
+    {{- else if eq $preset "mail" -}}
+      {{- if $email -}}
+    <a class="toolbar-btn toolbar-mail" href="mailto:{{ $email }}" target="_blank" rel="noopener"
+        aria-label="{{ i18n `toolbar.mail.tooltip` | default `Email` }}"
+        title="{{ i18n `toolbar.mail.tooltip` | default `Email` }}"
+        data-i18n-id="toolbar.mail.tooltip" data-i18n-attrs="aria-label,title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2"/>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+      </svg>
+    </a>
+      {{- end -}}
+    {{- else -}}
+      {{- /* custom button: any link (internal / external / mailto). External
+             or explicit blank opens a new tab with noopener. */ -}}
+      {{- $href := .url | default "" -}}
+      {{- if $href -}}
+        {{- $blank := default (or (hasPrefix $href "http") (hasPrefix $href "mailto:")) .blank -}}
+    <a class="toolbar-btn toolbar-custom" href="{{ $href }}"
+        {{- if $blank }} target="_blank" rel="noopener"{{ end }}
+        aria-label="{{ .name | default $href }}" title="{{ .name | default $href }}">
+      <i class="icon-{{ default "globe" .icon }}" aria-hidden="true"></i>
+    </a>
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+</div>

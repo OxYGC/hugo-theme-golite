@@ -1,0 +1,27 @@
+{{- with (index .Attributes "filename") -}}
+  {{- $href := index $.Attributes "href" -}}
+  {{- if $href -}}
+    {{- $href = partial "links/portable-link" (dict "Page" $.PageInner "Destination" $href) -}}
+  {{- end -}}
+<div class="sc-codeblock-filename">
+  <a {{ with $href }}href="{{ . }}"{{ end }}>{{ . }}</a>
+</div>
+{{- end -}}
+
+<div class="sc-codeblock" data-lang="{{ .Type }}">
+  <div class="code-actions">
+    <button class="code-copy-button code-action" onclick="copyCode(this)">
+      <i class="icon-file-copy"></i>Copy
+    </button>
+    <span class="code-language code-action">{{ .Type | default "text" }}</span>
+  </div>
+  {{- /* polish D8: emit the raw source instead of Chroma output.
+         Earlier the hook produced class-based Chroma spans (`kd`, `kt`, `s`…)
+         that nothing in the stylesheet targeted, and highlight.js then rewrote
+         the same block on the client - one wasted pass plus a second engine
+         overwriting the first. Emitting plain text keeps a single engine
+         (highlight.js) in charge of every colour. */ -}}
+  <div class="highlight">
+    <pre><code class="language-{{ default `text` .Type }}">{{ strings.TrimSuffix "\n" .Inner }}</code></pre>
+  </div>
+</div>

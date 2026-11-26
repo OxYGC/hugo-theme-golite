@@ -1,0 +1,84 @@
+{{- /* refine D1: 左侧边栏 Tab 树导航。sidebar.enabled=false 时回落旧菜单。 */ -}}
+{{- if default true .Site.Params.sidebar.enabled -}}
+  {{- $articlesKey := .Site.Params.sidebar.articlesSection | default "posts" -}}
+  {{- $reportsKey := .Site.Params.sidebar.reportsSection | default "reports" -}}
+  {{- $articlesLabel := .Site.Params.sidebar.articlesTitle | default "文章" -}}
+  {{- $reportsLabel := .Site.Params.sidebar.reportsTitle | default "报表" -}}
+  {{- $articles := .Site.GetPage (printf "/%s" $articlesKey) -}}
+  {{- $reports := .Site.GetPage (printf "/%s" $reportsKey) -}}
+  {{- $activeTab := "articles" -}}
+  {{- if eq .Section $reportsKey -}}{{- $activeTab = "reports" -}}{{- end -}}
+  <nav class="menu-tree" aria-label="{{ i18n `menu.aside.tooltip` | default `Menu` }}">
+    <div class="menu-tabs" role="tablist">
+      <button class="menu-tab{{ if eq $activeTab "articles" }} active{{ end }}" type="button"
+          role="tab" data-tree="articles"
+          aria-selected="{{ if eq $activeTab "articles" }}true{{ else }}false{{ end }}">
+        <i class="icon-file-text menu-tab-icon" aria-hidden="true"></i>
+        <span>{{ $articlesLabel }}</span>
+      </button>
+      <button class="menu-tab{{ if eq $activeTab "reports" }} active{{ end }}" type="button"
+          role="tab" data-tree="reports"
+          aria-selected="{{ if eq $activeTab "reports" }}true{{ else }}false{{ end }}">
+        <i class="icon-bars menu-tab-icon" aria-hidden="true"></i>
+        <span>{{ $reportsLabel }}</span>
+      </button>
+    </div>
+
+    <div class="menu-tree-panels">
+      <div class="menu-tree-panel{{ if eq $activeTab "articles" }} active{{ end }}"
+          data-tree-panel="articles" role="tabpanel">
+        {{ with $articles }}{{ partial "menu/tree" (dict "Node" . "Current" $) }}{{ end }}
+      </div>
+      <div class="menu-tree-panel{{ if eq $activeTab "reports" }} active{{ end }}"
+          data-tree-panel="reports" role="tabpanel">
+        {{ with $reports }}{{ partial "menu/tree" (dict "Node" . "Current" $) }}{{ end }}
+      </div>
+    </div>
+  </nav>
+
+  {{ with .Site.Copyright }}
+  <div class="menu-copyright">{{ . }}</div>
+  {{ end }}
+
+  <!-- Restore menu position as soon as possible to avoid flickering -->
+  <script>
+  (function() {
+    var menu = document.querySelector("aside .menu-content");
+    addEventListener("beforeunload", function(event) {
+      localStorage.setItem("menu.scrollTop", menu.scrollTop);
+    });
+    menu.scrollTop = localStorage.getItem("menu.scrollTop");
+  })();
+  </script>
+{{- else -}}
+<nav>
+{{ partial "menu/profile" . }}
+
+{{ partial "menu/links" . }}
+
+{{ partial "menu/languages" . }}
+
+{{ if default false .Site.Params.menu.categories }}
+{{ partial "menu/categories" . }}
+{{ end }}
+
+{{ if default false .Site.Params.menu.recentPosts }}
+{{ partial "menu/recent-posts" . }}
+{{ end }}
+</nav>
+
+{{ with .Site.Copyright }}
+<div class="menu-copyright">{{ . }}</div>
+{{ end }}
+
+<!-- Restore menu position as soon as possible to avoid flickering -->
+<script>
+(function() {
+  var menu = document.querySelector("aside .menu-content");
+  addEventListener("beforeunload", function(event) {
+    localStorage.setItem("menu.scrollTop", menu.scrollTop);
+  });
+  menu.scrollTop = localStorage.getItem("menu.scrollTop");
+})();
+</script>
+{{- end -}}

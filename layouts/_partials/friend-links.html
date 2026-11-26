@@ -1,0 +1,25 @@
+{{- /*
+  Friend link cards (D30): rendered from the site's own data file
+  (`data/friend_links.toml`), so the theme never hardcodes a site.
+  Pure CSS cards - letter avatar instead of images, no extra request, no script.
+*/ -}}
+{{- $links := hugo.Data.friend_links.links | default slice -}}
+{{- $palette := slice "#6366f1" "#0ea5e9" "#10b981" "#f59e0b" "#ef4444" "#8b5cf6" "#ec4899" "#14b8a6" -}}
+{{- with $links -}}
+<div class="friend-links">
+  {{- range . -}}
+  {{- $initial := slicestr .name 0 1 | upper -}}
+  {{- $seed := add (len .name) (len .url) -}}
+  {{- $color := index $palette (mod $seed (len $palette)) -}}
+  <a class="friend-link-card" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+    <span class="friend-link-avatar" style="background: {{ $color }};" aria-hidden="true">{{ $initial }}</span>
+    <span class="friend-link-text">
+      <span class="friend-link-name">{{ .name }}</span>
+      {{- with .description -}}
+      <span class="friend-link-desc">{{ . }}</span>
+      {{- end -}}
+    </span>
+  </a>
+  {{- end -}}
+</div>
+{{- end -}}

@@ -1,0 +1,72 @@
+<div class="settings-sheet" id="settings-sheet">
+  <div class="settings-scrim" data-settings-close></div>
+  <div class="settings-panel" role="dialog" aria-modal="true"
+      aria-label="{{ i18n `settings.title` | default `Settings` }}"
+      data-i18n-id="settings.title" data-i18n-attrs="aria-label">
+    <div class="settings-title" data-i18n-id="settings.title" data-i18n-text="">
+      {{ i18n `settings.title` | default `Settings` }}
+    </div>
+
+    <div class="settings-row settings-row-select" data-setting="language" hidden>
+      <span class="settings-row-label" data-i18n-id="settings.language" data-i18n-text="">
+        {{ i18n `settings.language` | default `Language` }}
+      </span>
+      <select class="settings-lang"
+          id="settings-lang"
+          aria-label="{{ i18n `settings.language` | default `Language` }}"
+          data-i18n-id="settings.language" data-i18n-attrs="aria-label">
+        <option value="en">English</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+        <option value="zh">中文</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="it">Italiano</option>
+        <option value="pt">Português</option>
+        <option value="ru">Русский</option>
+        <option value="am">አማርኛ</option>
+        <option value="bg">Български</option>
+        <option value="bn">বাংলা</option>
+        <option value="cn">简体中文</option>
+        <option value="cs">Čeština</option>
+        <option value="fa">فارسی</option>
+        <option value="he">עברית</option>
+        <option value="nb">Norsk</option>
+        <option value="nl">Nederlands</option>
+        <option value="oc">Occitan</option>
+        <option value="pl">Polski</option>
+        <option value="pt-BR">Português (BR)</option>
+        <option value="sv">Svenska</option>
+        <option value="sw">Kiswahili</option>
+        <option value="tr">Türkçe</option>
+        <option value="uk">Українська</option>
+        <option value="zh-TW">繁體中文</option>
+      </select>
+    </div>
+
+    {{- /* refine D4: 外观改为与跑马灯同款的 IO 左右滑块（开=深色、关=浅色），
+           复用现有主题切换 + giscus 联动链路。 */ -}}
+    <div class="settings-row" data-setting="appearance">
+      <label class="settings-row-label" for="settings-appearance-toggle"
+          data-i18n-id="settings.appearance" data-i18n-text="">
+        {{ i18n `settings.appearance` | default `Appearance` }}
+      </label>
+      <span class="settings-switch">
+        <input type="checkbox" id="settings-appearance-toggle" />
+        <span class="settings-switch-track" aria-hidden="true"></span>
+      </span>
+    </div>
+
+    <div class="settings-row" data-setting="marquee">
+      <label class="settings-row-label" for="settings-marquee-toggle"
+          data-i18n-id="settings.marquee" data-i18n-text="">
+        {{ i18n `settings.marquee` | default `Status marquee` }}
+      </label>
+      <span class="settings-switch">
+        <input type="checkbox" id="settings-marquee-toggle" />
+        <span class="settings-switch-track" aria-hidden="true"></span>
+      </span>
+    </div>
+  </div>
+</div>

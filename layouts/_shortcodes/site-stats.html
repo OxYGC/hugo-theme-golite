@@ -1,0 +1,25 @@
+{{- /* polish D8: build-time site metrics for the dashboard page.
+       Values come from the site's own content, so the numbers stay correct
+       without any client-side script. */ -}}
+{{- $section := "posts" -}}
+{{- with .Site.Params.posts -}}
+  {{- with .section -}}{{- $section = . -}}{{- end -}}
+{{- end -}}
+{{- $posts := where .Site.RegularPages "Section" $section -}}
+{{- $categoryCount := len .Site.Taxonomies.categories -}}
+{{- $tagCount := len .Site.Taxonomies.tags -}}
+
+<div class="sc-stats">
+  <div class="sc-stat">
+    <span class="sc-stat-value">{{ len $posts }}</span>
+    <span class="sc-stat-label">{{ i18n "dashboard.stat.posts" | default "Articles" }}</span>
+  </div>
+  <div class="sc-stat">
+    <span class="sc-stat-value">{{ $categoryCount }}</span>
+    <span class="sc-stat-label">{{ i18n "dashboard.stat.categories" | default "Categories" }}</span>
+  </div>
+  <div class="sc-stat">
+    <span class="sc-stat-value">{{ $tagCount }}</span>
+    <span class="sc-stat-label">{{ i18n "dashboard.stat.tags" | default "Tags" }}</span>
+  </div>
+</div>

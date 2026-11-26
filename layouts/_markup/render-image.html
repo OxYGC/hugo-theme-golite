@@ -1,0 +1,15 @@
+{{- $destination := .Destination -}}
+{{- if .Page.Site.Params.portableLinks -}}
+  {{- $destination = partial "links/portable-image" . -}}
+{{- end -}}
+{{- $attrs := partial "content/img-attr" (dict "Page" .Page "Url" $destination) -}}
+{{- /* 追加六 D32: remote images (e.g. CSDN image host) may block by Referer; load them referrer-free. */ -}}
+{{- $referrer := "" -}}
+{{- if or (hasPrefix $destination "http://") (hasPrefix $destination "https://") -}}
+  {{- $referrer = ` referrerpolicy="no-referrer"` -}}
+{{- end -}}
+<label class="md-image{{ if site.Params.images.roundedCorners }} rounded{{ end }}" for="md-image-toggle-{{ .Ordinal }}">
+  <input class="hidden toggle" type="checkbox" id="md-image-toggle-{{ .Ordinal }}" />
+  <img src="{{ $destination | safeURL }}" alt="{{ .Text }}" {{ with .Title }}title="{{ . }}"{{ end }} id="md-image-{{ .Ordinal }}" {{ $attrs | safeHTMLAttr }}{{ $referrer | safeHTMLAttr }} loading="lazy" decoding="async" />
+</label>
+{{- /**/ -}}

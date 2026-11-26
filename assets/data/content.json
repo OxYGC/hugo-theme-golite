@@ -1,0 +1,98 @@
+{{- /*
+  Search index (polish D5, FixIt-style per-heading sections).
+  One record PER HEADING SECTION. Each record keeps the owning article's page
+  `id` (its index in the pages/search sequence) so the existing taxonomy filters /
+  sorting / card model — all keyed by article id — keep working unchanged: a
+  heading-level hit still resolves to an article id. list.js aggregates the
+  heading hits back to one card per id (4.4) and deep-links via uri=href#anchor (4.5).
+
+  Ported from FixIt layouts/home.search.json (nested split on `<hN id=`), adapted
+  to golite's render-heading markup and record shape.
+
+  Record: { id, href, uri, anchor, title, heading, date, dateUnix, tags, categories, content }
+    - anchor = this section's heading id ('' for the intro / heading-less article)
+    - uri    = href#anchor (deep-link target)
+    - content= plainified section text, truncated to params.search.contentLength
+
+  Hidden / encrypted pages never enter the index (4.2): password pages are skipped
+  here, searchExclude is already filtered out by the pages/search partial.
+*/ -}}
+{{- $cfg := .Site.Params.search | default dict -}}
+{{- $maxLen := int (default 300 $cfg.contentLength) -}}
+{{- $anchorify := ne $cfg.anchorify false -}}
+{{- $json := slice -}}
+{{- range $id, $page := partialCached "pages/search" . "search" .Site.Language.Lang -}}
+  {{- if not $page.Params.password -}}
+    {{- $title := partial "title" $page -}}
+    {{- $href := $page.RelPermalink -}}
+    {{- $meta := dict "id" $id "href" $href "title" $title "date" ($page.Date.Format "2006-01-02") "dateUnix" $page.Date.Unix "tags" ($page.Params.tags | default slice) "categories" ($page.Params.categories | default slice) -}}
+    {{- $content := $page.Content -}}
+    {{- if $anchorify -}}
+      {{- $anchor := "" -}}
+      {{- $heading := "" -}}
+      {{- range $h, $ch := split $content "<h1 id=" -}}
+        {{- if gt $h 0 -}}
+          {{- $anchor = index (findRE `^"[^"]*"` $ch 1) 0 | replaceRE `"` "" -}}
+          {{- $heading = index (split (index (split $ch ">") 1) "<") 0 | plainify | htmlUnescape | replaceRE `^\s+|\s+$` "" -}}
+          {{- $ch = printf "<h1 id=%v" $ch -}}
+        {{- end -}}
+        {{- range $i, $ci := split $ch "<h2 id=" -}}
+          {{- if gt $i 0 -}}
+            {{- $anchor = index (findRE `^"[^"]*"` $ci 1) 0 | replaceRE `"` "" -}}
+            {{- $heading = index (split (index (split $ci ">") 1) "<") 0 | plainify | htmlUnescape | replaceRE `^\s+|\s+$` "" -}}
+            {{- $ci = printf "<h2 id=%v" $ci -}}
+          {{- end -}}
+          {{- range $j, $cj := split $ci "<h3 id=" -}}
+            {{- if gt $j 0 -}}
+              {{- $anchor = index (findRE `^"[^"]*"` $cj 1) 0 | replaceRE `"` "" -}}
+              {{- $heading = index (split (index (split $cj ">") 1) "<") 0 | plainify | htmlUnescape | replaceRE `^\s+|\s+$` "" -}}
+              {{- $cj = printf "<h3 id=%v" $cj -}}
+            {{- end -}}
+            {{- range $k, $ck := split $cj "<h4 id=" -}}
+              {{- if gt $k 0 -}}
+                {{- $anchor = index (findRE `^"[^"]*"` $ck 1) 0 | replaceRE `"` "" -}}
+                {{- $heading = index (split (index (split $ck ">") 1) "<") 0 | plainify | htmlUnescape | replaceRE `^\s+|\s+$` "" -}}
+                {{- $ck = printf "<h4 id=%v" $ck -}}
+              {{- end -}}
+              {{- range $l, $cl := split $ck "<h5 id=" -}}
+                {{- if gt $l 0 -}}
+                  {{- $anchor = index (findRE `^"[^"]*"` $cl 1) 0 | replaceRE `"` "" -}}
+                  {{- $heading = index (split (index (split $cl ">") 1) "<") 0 | plainify | htmlUnescape | replaceRE `^\s+|\s+$` "" -}}
+                  {{- $ck = printf "<h5 id=%v" $cl -}}
+                {{- end -}}
+                {{- range $m, $cm := split $cl "<h6 id=" -}}
+                  {{- if gt $m 0 -}}
+                    {{- $anchor = index (findRE `^"[^"]*"` $cm 1) 0 | replaceRE `"` "" -}}
+                    {{- $heading = index (split (index (split $cm ">") 1) "<") 0 | plainify | htmlUnescape | replaceRE `^\s+|\s+$` "" -}}
+                    {{- $cm = printf "<h6 id=%v" $cm -}}
+                  {{- end -}}
+                  {{- /* plainify keeps HTML entities (&quot; / &#34;), which would be split
+                         apart by the result highlighter. Unescape once before indexing. */ -}}
+                  {{- $body := $cl | plainify | htmlUnescape | replaceRE `[\n\t\r ]+` " " | replaceRE `^\s+|\s+$` "" -}}
+                  {{- if $maxLen -}}
+                    {{- if gt (len $body) $maxLen -}}{{- $body = substr $body 0 $maxLen -}}{{- end -}}
+                  {{- end -}}
+                  {{- if and $body (ne $body " ") -}}
+                    {{- $uri := $href -}}
+                    {{- if $anchor -}}{{- $uri = printf "%s#%s" $href $anchor -}}{{- end -}}
+                    {{- $json = $json | append (merge (dict "uri" $uri "anchor" $anchor "heading" $heading "content" $body) $meta) -}}
+                  {{- end -}}
+                {{- end -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- /* anchorify disabled: one whole-article record (FixIt parity). */ -}}
+      {{- $body := $content | plainify | htmlUnescape | replaceRE `[\n\t\r ]+` " " | replaceRE `^\s+|\s+$` "" -}}
+      {{- if $maxLen -}}
+        {{- if gt (len $body) $maxLen -}}{{- $body = substr $body 0 $maxLen -}}{{- end -}}
+      {{- end -}}
+      {{- if and $body (ne $body " ") -}}
+        {{- $json = $json | append (merge (dict "uri" $href "anchor" "" "heading" "" "content" $body) $meta) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $json | jsonify -}}

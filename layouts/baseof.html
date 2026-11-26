@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale }}" dir="{{ default `ltr` .Site.Language.Direction }}">
+<head>
+  {{ partial "head" . }}
+</head>
+<body class="site-kind-{{ .Kind }} site-type-{{ .Type }} site-layout-{{ .Layout }}"
+      dir="{{ default `ltr` .Site.Language.Direction }}">
+
+  {{ partial "header/topbar" . }} <!-- Fixed top bar (desktop) -->
+
+  <div class="scroll-progress">
+    <div class="scroll-progress-bar"></div>
+  </div>
+
+  <label class="image-overlay-wrap" for="image-overlay-toggle">
+    <input class="hidden toggle" type="checkbox" id="image-overlay-toggle">
+    <div class="image-overlay"></div>
+  </label>
+
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <div class="menu-overlay"></div>
+
+  <main class="container">
+    {{ template "menu-container" . }} <!-- Left menu -->
+
+    <div class="main-wrap">
+      {{ template "header" . }} <!-- Header above page content -->
+      {{ template "content" . }} <!-- Page Content -->
+      {{ template "footer" . }} <!-- Footer under page content -->
+
+      <label for="menu-control" class="hidden site-menu-overlay"></label>
+    </div>
+
+    {{ template "toc-container" . }} <!-- Right ToC -->
+  </main>
+
+  {{ partial "footer-marquee/marquee" . }} <!-- Fixed bottom marquee -->
+
+  {{ partial "footer-marquee/player" . }} <!-- Persistent (SPA-safe) music player layer -->
+
+  {{ partial "body/toolbar" . }} <!-- Floating toolbar (polish D4, replaces back-to-top) -->
+
+  {{/* 追加五 D26: rendered at body level; inside the top bar its backdrop-filter
+       would become the containing block for the fixed sheet and trap it. */}}
+  {{ partial "header/settings" . }}
+</body>
+</html>
+
+{{ define "menu-container" }}
+<aside class="site-menu"
+      aria-label="{{ i18n `menu.aside.tooltip` | default `Menu` }}"
+      data-i18n-id="menu.aside.tooltip"
+      data-i18n-attrs="aria-label">
+  <div class="menu-content">
+    {{ template "menu" . }}
+  </div>
+</aside>
+{{ end }}
+
+{{ define "menu" }}
+  {{ partial "menu/nav" . }}
+{{ end }}
+
+{{ define "header" }}
+<header class="site-header">
+  {{ partial "header/mobile" . }}
+</header>
+{{ end }}
+
+{{ define "content" }}
+<article class="content-wrap markdown" id="content-wrap">
+  {{ template "content-header" . }}
+  {{ partial "content/cover" . }}
+  {{- .Content -}}
+</article>
+{{ end }}
+
+{{ define "content-header" }}
+  {{/* 追加七 D38 (revises D27): only single post pages (kind=page) carry the
+       title/date header. Section list pages (/posts, /reports) and other pages
+       (dashboard, friend-links, promotion, about) go straight to content. */}}
+  {{ if and (eq .Kind "page") (eq .Section (default "posts" .Site.Params.posts.section)) }}
+  <header class="content-header">
+    {{ partial "content/categories" . }}
+    {{ partial "content/title" . }}
+    {{ partial "content/datetime" . }}
+  </header>
+  {{ end }}
+{{ end }}
+
+{{ define "footer" }}
+<footer class="site-footer">
+  {{ if eq .Section (default "posts" .Site.Params.posts.section) }}
+  {{ template "tags" . }}
+  {{ template "prev-next" . }}
+  {{ template "comments" . }}
+  {{ end }}
+  {{/* polish D6: per-page footer copyright block removed; copyright now lives
+       only at the sidebar bottom (see menu/nav.html + .menu-copyright). */}}
+</footer>
+{{ end }}
+
+{{ define "tags" }}
+  <div class="tags-wrap">
+    {{- partial "footer/tags" . -}}
+  </div>
+{{ end }}
+
+{{ define "prev-next" }}
+  {{- partial "footer/prev-next" . -}}
+{{ end }}
+
+{{ define "comments" }}
+{{/* graceful-degrade D1: the enabled check, the provider guard and the
+     .comments-wrap container now live in footer/comments.html, so a
+     misconfigured provider emits no wrapper and no trailing margin. */}}
+{{- partial "footer/comments" . -}}
+{{ end }}
+
+{{ define "toc-container" }}
+{{ if partial "toc-show" . }}
+<aside class="site-toc"
+      aria-label="{{ i18n `toc.aside.tooltip` | default `Table of Contents` }}"
+      data-i18n-id="toc.aside.tooltip" data-i18n-attrs="aria-label">
+  <div class="toc-content">
+    {{ template "toc" . }}
+  </div>
+  <div class="hidden" id="toc-config"
+    data-start="{{ .Site.Params.tableOfContents.startLevel }}"
+    data-end="{{ .Site.Params.tableOfContents.endLevel }}">
+  </div>
+</aside>
+{{ end }}
+{{ end }}
+
+{{ define "toc" }}
+  {{ .TableOfContents }}
+{{ end }}

@@ -1,0 +1,76 @@
+@use "variables/defaults";
+
+// Friend link cards (D30): responsive grid, letter avatar instead of images.
+.friend-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: defaults.space(16);
+
+  margin: defaults.space(16) 0;
+}
+
+// `a.` prefix keeps the card text off the content link color rule.
+a.friend-link-card {
+  display: flex;
+  align-items: center;
+  gap: defaults.space(12);
+
+  min-width: 0;
+  padding: defaults.space(12);
+
+  background: var(--surface-background);
+  border: 1px solid var(--gray-200);
+  border-radius: defaults.radius(post-item);
+  color: var(--body-font-color);
+  text-decoration: none;
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px var(--box-shadow);
+  }
+}
+
+// Template-picked solid disc: no avatar request, readable in both themes.
+.friend-link-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+
+  border-radius: defaults.radius(pill);
+  color: #fff;
+  font-size: defaults.font-size(16);
+  font-weight: 600;
+}
+
+.friend-link-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.friend-link-name {
+  font-size: defaults.font-size(14);
+  font-weight: 600;
+
+  color: var(--body-font-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.friend-link-desc {
+  font-size: defaults.font-size(12);
+  color: var(--gray-500);
+
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}

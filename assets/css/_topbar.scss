@@ -1,0 +1,330 @@
+@use "variables/defaults";
+@use "glass";
+
+// Fixed top bar, desktop only (min-width: breakpoint(toc)).
+// Light fog at scroll top, dense frosted glass after scrolling past the threshold.
+$topbar-height: 3.5rem !default;
+$topbar-scroll-threshold: 24px !default;
+
+// Exposed for sidebar/content layout coordination; stays 0 where the top bar is hidden
+:root {
+  --topbar-height: 0rem;
+}
+
+@media screen and (min-width: defaults.breakpoint(toc)) {
+  :root {
+    --topbar-height: #{$topbar-height};
+  }
+}
+
+.site-topbar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  z-index: defaults.z-index(topbar);
+  color: var(--body-font-color);
+
+  // Light fog from the first frame (D12/D16): never fully transparent
+  // 追加五 D24: lowered alphas so the glass transparency reads clearly
+  @include glass.frosted(30%);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+
+  // Suppress the state fade while the initial scrolled state is applied (D16)
+  &.topbar-loading {
+    transition: none;
+  }
+
+  @media screen and (min-width: defaults.breakpoint(toc)) {
+    display: block;
+  }
+
+  // Scrolled: dense fog + shadow
+  &.topbar-scrolled {
+    @include glass.frosted(55%);
+    box-shadow: 0 1px 12px var(--box-shadow);
+  }
+}
+
+// Keep page content clear of the fixed top bar
+@media screen and (min-width: defaults.breakpoint(toc)) {
+  .container {
+    padding-top: var(--topbar-height);
+  }
+}
+
+.site-topbar .topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: defaults.space(16);
+
+  height: $topbar-height;
+  padding: 0 defaults.space(24);
+}
+
+.site-topbar .topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: defaults.space(8);
+
+  color: var(--body-font-color);
+  white-space: nowrap;
+
+  // refine D8: 去除点击站点名瞬间的浏览器默认大色块（tap highlight），
+  // 仅保留链接自身轻反馈，不做 :active 背景填充。
+  -webkit-tap-highlight-color: transparent;
+  tap-highlight-color: transparent;
+
+  .topbar-logo {
+    height: defaults.space(24);
+    width: auto;
+  }
+
+  .topbar-logo-icon {
+    color: var(--icon-color);
+    // polish D6: slightly larger brand mark for presence (bar height unchanged).
+    font-size: defaults.font-size(20);
+  }
+
+  .topbar-title {
+    font-weight: 600;
+    font-size: defaults.font-size(18);
+  }
+}
+
+.site-topbar .topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: defaults.space(4);
+
+  // 追加七 D37: no overflow-x:auto here — it forces overflow-y to auto and
+  // makes this the clipping ancestor that hides the absolutely-positioned
+  // dropdowns entirely (DOM present, hover/focus correct, but never painted).
+}
+
+.site-topbar .topbar-tab {
+  display: flex;
+  align-items: center;
+
+  position: relative;
+
+  padding: defaults.space(6) defaults.space(12);
+  border-radius: defaults.radius(chip);
+
+  color: var(--gray-500);
+  // polish D6: bump tab text one step (14->16) for readability/clickability;
+  // --topbar-height and tab padding stay, so the bar is not resized.
+  font-size: defaults.font-size(16);
+  white-space: nowrap;
+
+  transition: color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    color: var(--body-font-color);
+    background: var(--gray-100);
+  }
+
+  &.active {
+    color: var(--body-font-color);
+    font-weight: 600;
+
+    &::after {
+      content: "";
+
+      position: absolute;
+      left: defaults.space(12);
+      right: defaults.space(12);
+      bottom: 0;
+
+      height: 2px;
+      border-radius: 1px;
+      background: var(--body-font-color);
+    }
+  }
+}
+
+// Two-level menu: group wrapper + hover/focus dropdown (zero JS, D14)
+.site-topbar .topbar-tab-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.site-topbar .topbar-tab-parent {
+  // refine D6: 父级 Tab 由 button 改为可导航 a，沿用 .topbar-tab 样式；
+  // 取消点击瞬间的大色块（与品牌一致）。
+  -webkit-tap-highlight-color: transparent;
+  tap-highlight-color: transparent;
+}
+
+// An active child marks its parent tab exactly like a plain active tab (D23)
+.site-topbar .topbar-tab-group.active > .topbar-tab-parent {
+  color: var(--body-font-color);
+  font-weight: 600;
+
+  &::after {
+    content: "";
+
+    position: absolute;
+    left: defaults.space(12);
+    right: defaults.space(12);
+    bottom: 0;
+
+    height: 2px;
+    border-radius: 1px;
+    background: var(--body-font-color);
+  }
+}
+
+.site-topbar .topbar-dropdown {
+  position: absolute;
+  top: calc(100% + #{defaults.space(4)});
+  left: 0;
+  z-index: defaults.z-index(topbar);
+
+  display: none;
+
+  min-width: 8rem;
+  margin: 0;
+  padding: defaults.space(6);
+  list-style: none;
+
+  // Solid / dense base: not a second full-area backdrop-filter layer (D12)
+  background: var(--surface-background);
+  border: 1px solid var(--gray-200);
+  border-radius: defaults.radius(overlay);
+  box-shadow: 0 6px 20px var(--box-shadow);
+}
+
+.site-topbar .topbar-tab-group:hover .topbar-dropdown,
+.site-topbar .topbar-tab-group:focus-within .topbar-dropdown {
+  display: block;
+}
+
+.site-topbar .topbar-dropdown-item {
+  display: block;
+
+  padding: defaults.space(6) defaults.space(12);
+  border-radius: defaults.radius(chip);
+
+  color: var(--gray-500);
+  // polish D6: dropdown items follow the enlarged tab text.
+  font-size: defaults.font-size(16);
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--gray-100);
+    color: var(--body-font-color);
+  }
+
+  &.active {
+    color: var(--body-font-color);
+    font-weight: 600;
+  }
+}
+
+.site-topbar .topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: defaults.space(12);
+
+  // eqn.news style: search capsule sits at the right end
+  margin-left: auto;
+}
+
+.site-topbar .topbar-search {
+  display: flex;
+  align-items: center;
+  gap: defaults.space(6);
+
+  width: 18rem;
+  height: defaults.space(36);
+
+  padding: 0 defaults.space(12);
+  border: 1px solid transparent;
+  border-radius: defaults.radius(pill);
+
+  background: var(--gray-100);
+  color: var(--gray-500);
+  cursor: pointer;
+
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+  .topbar-search-icon {
+    font-size: defaults.font-size(14);
+  }
+
+  .topbar-search-placeholder {
+    flex: 1;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size: defaults.font-size(14);
+
+    code {
+      display: inline-block;
+
+      padding: 0 defaults.space(4);
+      border: 1px solid var(--gray-300);
+      border-radius: defaults.radius(chip);
+
+      background: var(--surface-background);
+      color: var(--gray-500);
+
+      font-size: defaults.font-size(12);
+      line-height: 1.2;
+    }
+  }
+
+  &:hover {
+    background: var(--gray-200);
+  }
+
+  &:focus-visible {
+    background: var(--surface-background);
+    border-color: var(--gray-300);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gray-300) 50%, transparent);
+    outline: none;
+  }
+}
+
+.site-topbar .topbar-settings-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: defaults.space(32);
+  height: defaults.space(32);
+  padding: 0;
+  // refine D4: GitHub 式外框描边——常显圆角边框，亮暗两态均可辨，无图片。
+  border: 1px solid var(--gray-300);
+  border-radius: defaults.radius(button);
+
+  background: transparent;
+  color: var(--icon-color);
+  font-size: defaults.font-size(16);
+  cursor: pointer;
+
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background: var(--gray-100);
+    border-color: var(--gray-500);
+    color: var(--body-font-color);
+  }
+
+  &[aria-expanded="true"] {
+    background: var(--gray-100);
+    border-color: var(--gray-500);
+    color: var(--body-font-color);
+  }
+}
+
+.site-topbar .topbar-settings-icon {
+  width: defaults.space(20);
+  height: defaults.space(20);
+}

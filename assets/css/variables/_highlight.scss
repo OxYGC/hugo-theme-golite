@@ -1,0 +1,297 @@
+/**
+ * Highlight.js Theme - CSS Variables
+ * Light: VS Code Light+ semantics / Dark: One Dark hues on the site's own deep background
+ *
+ * polish D8 replaced the old xcode / vs2015 pair with GitHub's palettes. Cheap as
+ * they are to read in isolation, GitHub's light set is very low contrast: string
+ * #0a3069 sits next to body text #24292f, params/subst were aliased to the body
+ * colour, and three classes were mapped to the wrong family (symbol -> keyword,
+ * class -> number, name -> keyword). The block read as one flat wall of dark grey.
+ *
+ * fix-post-code-highlight D1 changes the light set to VS Code Light+ (blue keyword,
+ * red string, teal type, olive function) and keeps One Dark's hues for the dark
+ * set while staying on --body-background's neighbourhood (#1a1f2e) instead of
+ * One Dark's own #282c34.
+ */
+
+/* Light Theme (VS Code Light+) */
+[data-theme="light"] {
+  --hljs-background: #ffffff;
+  --hljs-border: #dfe4ee;
+  --hljs-color: #1f2328;
+
+  /* Comments and structure */
+  --hljs-comment: #008000;
+  --hljs-quote: #008000;
+  --hljs-meta: #6a737d;
+  --hljs-xml-meta: #6a737d;
+  --hljs-operator: #57606a;
+
+  /* Keywords, literals and preprocessor directives */
+  --hljs-keyword: #0000ff;
+  --hljs-literal: #0000ff;
+  --hljs-meta-keyword: #af00db;
+
+  /* Strings and escapes */
+  --hljs-string: #a31515;
+  --hljs-code: #a31515;
+  --hljs-meta-string: #a31515;
+  --hljs-regexp: #811f3f;
+  --hljs-link: #0b5cad;
+  --hljs-escape: #a626a4;
+
+  /* Numbers, symbols, built-ins */
+  --hljs-number: #098658;
+  --hljs-symbol: #098658;
+  --hljs-bullet: #098658;
+  --hljs-built_in: #267f99;
+  --hljs-type: #267f99;
+
+  /* Titles and tags */
+  --hljs-title: #795e26;
+  --hljs-section: #795e26;
+  --hljs-class-title: #795e26;
+  --hljs-name: #800000;
+  --hljs-tag: #800000;
+  --hljs-selector-tag: #800000;
+  --hljs-selector-class: #800000;
+  --hljs-selector-id: #800000;
+
+  /* Properties and variables */
+  --hljs-attr: #0070c1;
+  --hljs-attribute: #0070c1;
+  --hljs-property: #0070c1;
+  --hljs-variable: #001080;
+  --hljs-template-variable: #001080;
+  --hljs-params: #001080;
+  --hljs-subst: #001080;
+
+  /* Diff / formula surfaces */
+  --hljs-formula-bg: #f3f4f6;
+  --hljs-addition-bg: #e6ffec;
+  --hljs-deletion-bg: #ffebe9;
+}
+
+/* Dark Theme (One Dark hues, site background) */
+[data-theme="dark"] {
+  --hljs-background: #1a1f2e;
+  --hljs-border: #2b3346;
+  --hljs-color: #c9d1d9;
+
+  --hljs-comment: #7f848e;
+  --hljs-quote: #7f848e;
+  --hljs-meta: #7f848e;
+  --hljs-xml-meta: #7f848e;
+  --hljs-operator: #89929e;
+
+  --hljs-keyword: #c678dd;
+  --hljs-literal: #c678dd;
+  --hljs-meta-keyword: #c678dd;
+
+  --hljs-string: #98c379;
+  --hljs-code: #98c379;
+  --hljs-meta-string: #98c379;
+  --hljs-regexp: #56b6c2;
+  --hljs-link: #61afef;
+  --hljs-escape: #56b6c2;
+
+  --hljs-number: #d19a66;
+  --hljs-symbol: #d19a66;
+  --hljs-bullet: #d19a66;
+  --hljs-built_in: #e5c07b;
+  --hljs-type: #e5c07b;
+
+  --hljs-title: #61afef;
+  --hljs-section: #61afef;
+  --hljs-class-title: #61afef;
+  --hljs-name: #e06c75;
+  --hljs-tag: #e06c75;
+  --hljs-selector-tag: #e06c75;
+  --hljs-selector-class: #e06c75;
+  --hljs-selector-id: #e06c75;
+
+  --hljs-attr: #d19a66;
+  --hljs-attribute: #d19a66;
+  --hljs-property: #d19a66;
+  --hljs-variable: #e06c75;
+  --hljs-template-variable: #e06c75;
+  --hljs-params: #e06c75;
+  --hljs-subst: #e06c75;
+
+  --hljs-formula-bg: #232838;
+  --hljs-addition-bg: #033a16;
+  --hljs-deletion-bg: #67060c;
+}
+
+/* Base Styles */
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em;
+}
+
+code.hljs {
+  padding: 3px 5px;
+}
+
+.hljs {
+  background: var(--hljs-background);
+  color: var(--hljs-color);
+}
+
+/* Comments and structure */
+.hljs-comment,
+.hljs-quote,
+.hljs-doctag {
+  color: var(--hljs-comment);
+  font-style: italic;
+}
+
+.hljs-meta {
+  color: var(--hljs-meta);
+}
+
+.xml .hljs-meta {
+  color: var(--hljs-xml-meta);
+}
+
+/* fix-post-code-highlight D2: #include / #if are directives, not punctuation —
+   they keep a colour of their own instead of falling back to the meta grey. */
+.hljs-meta .hljs-keyword {
+  color: var(--hljs-meta-keyword);
+}
+
+.hljs-operator,
+.hljs-punctuation {
+  color: var(--hljs-operator);
+}
+
+/* Keywords and literals */
+.hljs-keyword,
+.hljs-literal {
+  color: var(--hljs-keyword);
+}
+
+/* Strings */
+.hljs-string,
+.hljs-code {
+  color: var(--hljs-string);
+}
+
+.hljs-meta .hljs-string {
+  color: var(--hljs-meta-string);
+}
+
+.hljs-char.escape_ {
+  color: var(--hljs-escape);
+}
+
+/* Numbers and symbols: bullet/symbol no longer borrow the keyword colour */
+.hljs-number {
+  color: var(--hljs-number);
+}
+
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--hljs-symbol);
+}
+
+/* Built-ins and types */
+.hljs-built_in,
+.hljs-type {
+  color: var(--hljs-built_in);
+}
+
+/* Titles: class_ wins over the generic title rule, functions keep --hljs-title */
+.hljs-title {
+  color: var(--hljs-title);
+}
+
+.hljs-title.class_,
+.hljs-class .hljs-title {
+  color: var(--hljs-class-title);
+}
+
+.hljs-section {
+  color: var(--hljs-section);
+}
+
+/* Tags and selectors */
+.hljs-name {
+  color: var(--hljs-name);
+}
+
+.hljs-selector-tag {
+  color: var(--hljs-selector-tag);
+}
+
+.hljs-tag {
+  color: var(--hljs-tag);
+}
+
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--hljs-selector-class);
+}
+
+/* Properties, attributes and variables */
+.hljs-attr,
+.hljs-attribute,
+.hljs-property {
+  color: var(--hljs-attr);
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-variable.language_ {
+  color: var(--hljs-variable);
+}
+
+/* params and subst used to equal --hljs-color, which read as "not highlighted" */
+.hljs-params {
+  color: var(--hljs-params);
+}
+
+.hljs-subst,
+.hljs-function {
+  color: var(--hljs-subst);
+}
+
+.hljs-link {
+  color: var(--hljs-link);
+  text-decoration: underline;
+}
+
+.hljs-regexp,
+.hljs-template-tag {
+  color: var(--hljs-regexp);
+}
+
+/* Blocks */
+.hljs-formula {
+  color: var(--hljs-subst);
+  background-color: var(--hljs-formula-bg);
+  font-style: italic;
+}
+
+.hljs-addition {
+  background-color: var(--hljs-addition-bg);
+  display: inline-block;
+  width: 100%;
+}
+
+.hljs-deletion {
+  background-color: var(--hljs-deletion-bg);
+  display: inline-block;
+  width: 100%;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}

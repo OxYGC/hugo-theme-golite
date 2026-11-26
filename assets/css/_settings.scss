@@ -1,0 +1,157 @@
+@use "variables/defaults";
+
+// Gear-anchored dropdown settings panel (追加七 D41, revises the bottom-sheet form).
+// Rendered at body level so the top bar's backdrop-filter cannot trap it (D26 holds).
+.settings-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: defaults.z-index(settings);
+
+  display: none;
+
+  &.active {
+    display: block;
+  }
+}
+
+.settings-sheet .settings-scrim {
+  position: absolute;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.settings-sheet .settings-panel {
+  position: absolute;
+  // Drop in just under the top bar gear, aligned to the right edge.
+  top: calc(var(--topbar-height) + #{defaults.space(8)});
+  right: defaults.space(16);
+
+  width: min(26rem, calc(100vw - #{defaults.space(32)}));
+  padding: defaults.space(16) defaults.space(24) defaults.space(20);
+
+  background: var(--surface-background);
+  color: var(--body-font-color);
+  border-radius: defaults.radius(overlay);
+  box-shadow: 0 8px 32px var(--box-shadow);
+
+  transform-origin: top right;
+  animation: settings-drop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes settings-drop-in {
+  from {
+    transform: translateY(-0.75rem) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.settings-sheet .settings-title {
+  font-size: defaults.font-size(16);
+  font-weight: 600;
+  padding: defaults.space(8) 0 defaults.space(4);
+}
+
+.settings-sheet .settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  height: 3rem;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.settings-sheet button.settings-row {
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--body-font-color);
+  font-size: defaults.font-size(16);
+
+  &:hover {
+    background: var(--gray-100);
+  }
+}
+
+.settings-sheet .settings-row-label {
+  font-size: defaults.font-size(16);
+}
+
+.settings-sheet .settings-row-value {
+  font-size: defaults.font-size(14);
+  color: var(--gray-500);
+}
+
+.settings-sheet .settings-lang {
+  max-width: 12rem;
+  padding: defaults.space(4) defaults.space(8);
+
+  background: var(--body-background);
+  color: var(--body-font-color);
+  border: 1px solid var(--gray-300);
+  border-radius: defaults.radius(chip);
+  font-size: defaults.font-size(14);
+}
+
+// Toggle switch for the marquee row
+.settings-sheet .settings-switch {
+  position: relative;
+  display: inline-block;
+  width: 2.5rem;
+  height: 1.375rem;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+
+    &:checked ~ .settings-switch-track {
+      background: var(--color-link);
+    }
+    &:checked ~ .settings-switch-track::after {
+      transform: translateX(1.125rem);
+    }
+    &:focus-visible ~ .settings-switch-track {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-link) 30%, transparent);
+    }
+  }
+}
+
+.settings-sheet .settings-switch-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  background: var(--gray-300);
+  border-radius: defaults.radius(pill);
+  transition: background-color 0.2s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+
+    width: 1rem;
+    height: 1rem;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+  }
+}

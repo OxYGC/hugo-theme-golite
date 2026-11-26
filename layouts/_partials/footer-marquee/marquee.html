@@ -1,0 +1,92 @@
+{{- $marquee := .Site.Params.marquee | default dict -}}
+{{- $music := $marquee.music | default dict -}}
+{{- $tracks := $music.tracks | default slice -}}
+{{- /* 追加六 D31: netease.songId switches the entry to the external outchain player. */ -}}
+{{- $songId := $music.netease.songId | default "" -}}
+{{- /* refine D7: netease.embed=true 且有 songId 时，把 outchain iframe 常驻嵌入音乐位（加宽、等高、切页不断）。 */ -}}
+{{- $embed := and $songId ($music.netease.embed | default false) -}}
+{{- $musicOn := and (ne $music.enabled false) (or $songId $tracks) -}}
+{{- if or $marquee.siteStarted $musicOn (ne $marquee.visitors false) (ne $marquee.pageviews false) -}}
+<div class="site-marquee" role="status"
+    aria-label="{{ i18n `marquee.label` | default `Site status` }}"
+    data-i18n-id="marquee.label" data-i18n-attrs="aria-label">
+  <div class="marquee-viewport">
+    <div class="marquee-track">
+      {{ template "marquee-group" (dict "marquee" $marquee "hidden" false) }}
+      {{ template "marquee-group" (dict "marquee" $marquee "hidden" true) }}
+    </div>
+  </div>
+
+  {{ if $musicOn }}
+  <div class="marquee-dock">
+    {{- if $embed }}
+    {{- /* refine D7: 常驻嵌入位——iframe 在 <main> 外的跑马灯栏内，SPA 换页不卸载、音频不中断。 */}}
+    <div class="marquee-fixed"
+        aria-label="{{ i18n `marquee.music.tooltip` | default `Music player` }}"
+        data-i18n-id="marquee.music.tooltip" data-i18n-attrs="aria-label">
+      <iframe class="marquee-netease-frame" title="NetEase music player"
+          src="//music.163.com/outchain/player?type=2&id={{ $songId }}&auto={{ if default true $music.autoPlay }}1{{ else }}0{{ end }}&height=32"
+          width="260" height="33" frameborder="0" marginwidth="0" marginheight="0" scrolling="no" loading="lazy"></iframe>
+    </div>
+    {{- else }}
+    <button type="button" class="marquee-music{{ if $songId }} marquee-external{{ end }}"
+        {{ if $songId }}data-song-id="{{ $songId }}"{{ else }}data-music="{{ $tracks | jsonify }}"{{ end }}
+        data-autoplay="{{ $music.autoPlay | default true }}"
+        title="{{ i18n `marquee.music.tooltip` | default `Music playlist` }}"
+        data-i18n-id="marquee.music.tooltip" data-i18n-attrs="title,aria-label"
+        aria-label="{{ i18n `marquee.music.tooltip` | default `Music playlist` }}"
+        aria-expanded="false">
+      <svg class="marquee-icon" viewBox="0 0 24 24" fill="none" stroke="url(#marquee-music-gradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <defs>
+          <linearGradient id="marquee-music-gradient" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#8b5cf6"/><stop offset="0.55" stop-color="#ec4899"/><stop offset="1" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      </svg>
+    </button>
+    {{- end }}
+  </div>
+  {{ end }}
+</div>
+{{- /* polish D2: the persistent player / playlist containers are rendered at
+       body level by partials/footer-marquee/player.html so an SPA page swap
+       (which only replaces .main-wrap / .site-toc) never unmounts them. */ -}}
+{{- end -}}
+
+{{ define "marquee-group" }}
+<div class="marquee-group" {{ if .hidden }}aria-hidden="true"{{ end }}>
+  {{ with .marquee.siteStarted }}
+  <span class="marquee-item" data-site-started="{{ . }}"
+      title="{{ i18n `marquee.days.tooltip` | default `Site running days` }}"
+      data-i18n-id="marquee.days.tooltip" data-i18n-attrs="title">
+    <svg class="marquee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    <span class="marquee-value" data-role="marquee-days">--</span>
+  </span>
+  {{ end }}
+
+  {{ if ne .marquee.visitors false }}
+  <span class="marquee-item"
+      title="{{ i18n `marquee.visitors.tooltip` | default `Site visitors` }}"
+      data-i18n-id="marquee.visitors.tooltip" data-i18n-attrs="title">
+    <svg class="marquee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </svg>
+    <span class="marquee-value">--</span>
+  </span>
+  {{ end }}
+
+  {{ if ne .marquee.pageviews false }}
+  <span class="marquee-item"
+      title="{{ i18n `marquee.pageviews.tooltip` | default `Site pageviews` }}"
+      data-i18n-id="marquee.pageviews.tooltip" data-i18n-attrs="title">
+    <svg class="marquee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+    </svg>
+    <span class="marquee-value">--</span>
+  </span>
+  {{ end }}
+</div>
+{{ end }}

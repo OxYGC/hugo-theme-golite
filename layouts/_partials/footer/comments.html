@@ -1,0 +1,23 @@
+{{- /* graceful-degrade D1: this partial owns the enabled check, the provider
+       guard and the wrapper, so an unconfigured giscus leaves no DOM behind at
+       all (a wrapper would still add its margin-top to the page). */ -}}
+{{- if default true (default .Site.Params.comments.enabled .Params.comments.enabled) -}}
+{{- $provider := .Site.Params.comments.provider | default "giscus" -}}
+{{- /* giscus needs every one of these identifiers; with any of them empty the
+       client script can only render an error page. */ -}}
+{{- $render := true -}}
+{{- if eq $provider "giscus" -}}
+  {{- $comments := default dict .Site.Params.comments -}}
+  {{- $giscus := default dict $comments.giscus -}}
+  {{- range slice "repo" "repoId" "category" "categoryId" -}}
+    {{- if not (index $giscus .) -}}
+      {{- $render = false -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $render -}}
+<div class="comments-wrap">
+  {{- partial (printf "footer/comments-%s.html" $provider) . -}}
+</div>
+{{- end -}}
+{{- end -}}

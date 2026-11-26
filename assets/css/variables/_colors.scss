@@ -1,0 +1,87 @@
+$hint-colors: (
+  default: #64748b,
+  info: #4486dd,
+  success: #3bad3b,
+  warning: #f59e42,
+  danger: #d84747,
+
+  note: #4486dd,
+  tip: #3bad3b,
+  important: #8144dd,
+  caution: #d84747
+);
+
+@mixin theme-light {
+  --gray-100: #f6f8fc;
+  --gray-200: #e7eaf3;
+  --gray-300: #cbd2e1;
+  --gray-500: #667085;
+  --gray-800: #414b5c;
+
+  --color-link: #0055bb;
+  --color-visited-link: #5500bb;
+  --color-page-link: #adb5bd;
+  --color-social-link: #fff;
+  --link-background: rgba(0, 85, 187, 0.1);
+
+  --body-background: #f0f2f8;
+  --surface-background: #ffffff;
+  --menu-background: #f8f9fc;
+  // polish D8: Juejin-style background grid line (kept under 5% alpha so it
+  // reads as texture, never as content).
+  --bg-grid-line: rgba(15, 23, 42, 0.045);
+  --body-font-color: black;
+
+  --icon-color: #212936;
+  --toc-font-color: black;
+  // 追加六 D34: active item must stand out from plain black text.
+  --toc-active-color: #0055bb;
+  // 追加七 D40: solid accent pill + reversed text for the current ToC item.
+  --toc-active-bg: #0055bb;
+  --toc-active-fg: #ffffff;
+
+  --icon-filter: none;
+  --box-shadow: rgba(23, 32, 56, 0.1);
+  --lineno-font-color: rgba(0, 0, 0, 0.5);
+
+  --data-thead-color: #d5dbee;
+  --data-tbody-odd: rgba(240, 242, 248, 0.5);
+  --data-tbody-even: rgba(0, 0, 0, 0.06);
+  --data-tbody-hover: rgba(231, 234, 243, 0.8);
+}
+
+@mixin theme-dark {
+  --gray-100: #1a1f2e;
+  --gray-200: #1f2940;
+  --gray-300: #2a3550;
+  --gray-500: #6b7694;
+  --gray-800: #a8b3cc;
+
+  --color-link: #8ecfff;
+  --color-visited-link: #a7aaff;
+  --color-page-link: black;
+  --color-disabled-link: #222;
+  --link-background: rgba(0, 85, 187, 0.1);
+
+  --body-background: #0b0f19;
+  --surface-background: #1a2338;
+  --menu-background: #0f1320;
+  --bg-grid-line: rgba(148, 163, 184, 0.055);
+  --body-font-color: #f5f6fa;
+
+  --icon-color: #f5f6fa;
+  --toc-font-color: #acacac;
+  --toc-active-color: white;
+  // 追加七 D40: bright solid pill with dark reversed text pops on the dark surface.
+  --toc-active-bg: #8ecfff;
+  --toc-active-fg: #0b1220;
+
+  --icon-filter: brightness(0) invert(1);
+  --box-shadow: rgba(165, 180, 220, 0.1);
+  --lineno-font-color: rgba(255, 255, 255, 0.5);
+
+  --data-thead-color: #1f2940;
+  --data-tbody-odd: rgba(0, 0, 0, 0.2);
+  --data-tbody-even: rgba(26, 31, 46, 0.3);
+  --data-tbody-hover: rgba(31, 41, 64, 0.5);
+}

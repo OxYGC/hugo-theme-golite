@@ -1,0 +1,44 @@
+// Shared frosted glass recipe (D12): one blur radius and fallback strategy
+// for the top bar, left sidebar and bottom marquee. Callers pass their own
+// base color variable and alpha; layers must not stack on top of each other.
+
+/// Apple-style frosted glass: solid color-mix fallback, upgraded to
+/// backdrop blur when the browser supports it.
+@mixin frosted($alpha, $base: var(--surface-background)) {
+  // Fallback: opaque base color
+  background-color: #{$base};
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: color-mix(in srgb, #{$base} #{$alpha}, transparent);
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  }
+}
+
+/// polish D8: while the page is scrolling, the three fixed frosted layers drop
+/// their backdrop-filter and fall back to their own opaque base. Blur re-samples
+/// the page underneath every frame and dominates scroll cost on long articles;
+/// `scroll-perf.js` toggles `is-scrolling` on <html> and clears it 140ms after
+/// the last scroll event, so the glass returns as soon as scrolling settles.
+html.is-scrolling {
+  .site-topbar {
+    background-color: var(--surface-background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: none;
+  }
+
+  .site-menu .menu-content {
+    background-color: var(--menu-background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: none;
+  }
+
+  .site-marquee {
+    background-color: var(--surface-background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: none;
+  }
+}

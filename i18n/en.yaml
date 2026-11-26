@@ -1,0 +1,203 @@
+- id: "topbar.label"
+  translation: "Top bar"
+
+- id: "marquee.label"
+  translation: "Site status"
+
+- id: "marquee.days.tooltip"
+  translation: "Site running days"
+
+- id: "marquee.visitors.tooltip"
+  translation: "Site visitors"
+
+- id: "marquee.pageviews.tooltip"
+  translation: "Site pageviews"
+
+- id: "marquee.music.tooltip"
+  translation: "Music playlist"
+
+- id: "settings.title"
+  translation: "Settings"
+
+- id: "settings.language"
+  translation: "Language"
+
+- id: "settings.appearance"
+  translation: "Appearance"
+
+- id: "settings.appearance.light"
+  translation: "Light"
+
+- id: "settings.appearance.dark"
+  translation: "Dark"
+
+- id: "settings.marquee"
+  translation: "Status marquee"
+
+- id: "settings.close"
+  translation: "Close"
+
+- id: "menu.aside.tooltip"
+  translation: "Menu"
+
+- id: "menu.toggle.tooltip"
+  translation: "Toggle Menu"
+
+- id: "menu.open.tooltip"
+  translation: "Open Menu"
+
+- id: "menu.theme.tooltip"
+  translation: "Toggle dark mode"
+
+- id: "toc.aside.tooltip"
+  translation: "Table of Contents"
+
+- id: "toc.toggle.tooltip"
+  translation: "Toggle ToC"
+
+- id: "post.prev.link"
+  translation: "PREV"
+
+- id: "post.prev.empty"
+  translation: "No previous post"
+
+- id: "post.next.link"
+  translation: "NEXT"
+
+- id: "post.next.empty"
+  translation: "No next post"
+
+- id: "menu.recent.posts"
+  translation: "Recent posts"
+
+- id: "toolbar.wrap.tooltip"
+  translation: "Toolbar"
+
+- id: "toolbar.toggle.tooltip"
+  translation: "Toggle toolbar"
+
+- id: "toolbar.i18n.tooltip"
+  translation: "Select language"
+
+- id: "toolbar.top.tooltip"
+  translation: "Go to top"
+
+- id: "toolbar.bottom.tooltip"
+  translation: "Go to bottom"
+
+- id: "toolbar.back.tooltip"
+  translation: "Go back"
+
+- id: "categories.terms.title"
+  translation: "Categories"
+
+- id: "categories.parent.subtutle"
+  translation: "Parent Category"
+
+- id: "categories.child.subtutle"
+  translation: "Child Category"
+
+- id: "categories.root.label"
+  translation: "All"
+
+- id: "tags.terms.title"
+  translation: "Tags"
+
+- id: "series.hide.label"
+  translation: "Hide"
+
+- id: "series.show.label"
+  translation: "Show"
+
+- id: "sort.aria.label"
+  translation: "Sort"
+
+- id: "sort.relevance.label"
+  translation: "Relevance"
+
+- id: "sort.newest.label"
+  translation: "Newest"
+
+- id: "sort.oldest.label"
+  translation: "Oldest"
+
+- id: "search.close.tooltip"
+  translation: "Close"
+
+- id: "search.action.label"
+  translation: "Search"
+
+- id: "search.input.label"
+  translation: "Press `/` to search"
+
+- id: "search.input.placeholder"
+  translation: "Type here to search"
+
+- id: "search.results.title"
+  translation: "Search Results"
+
+- id: "search.tags.title"
+  translation: "Search Tags"
+
+- id: "list.count.label"
+  translation: "%s posts"
+
+- id: "search.more.label"
+  translation: "See all %d results"
+
+- id: "search.count.label"
+  translation: "%s results for \"%q\""
+
+- id: "categories.count.label"
+  translation: "%s Categories"
+
+- id: "tags.count.label"
+  translation: "%s Tags"
+
+- id: "tags.op.checkbox"
+  translation: "Match all"
+
+- id: "search.filters.toggle"
+  translation: "Advanced Filters"
+
+- id: "search.results.empty"
+  translation: "No results found."
+
+- id: "post.date.format"
+  translation: "2006-01-02"
+
+- id: "reading.time.hour"
+  translation: "%h hr %m min read"
+
+- id: "reading.time.min"
+  translation: "%m min read"
+
+- id: "reading.time.sec"
+  translation: "%s sec read"
+
+- id: "comments.noscript.text"
+  translation: "Please enable JavaScript to view the comments."
+
+- id: "search.index.config"
+  translation: '{ cache: true }'
+
+- id: "search.clear.label"
+  translation: "Clear"
+
+- id: "search.hint.navigate"
+  translation: "Select"
+
+- id: "search.hint.open"
+  translation: "Open"
+
+- id: "search.hint.close"
+  translation: "Close"
+
+- id: "dashboard.stat.posts"
+  translation: "Articles"
+
+- id: "dashboard.stat.categories"
+  translation: "Categories"
+
+- id: "dashboard.stat.tags"
+  translation: "Tags"

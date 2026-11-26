@@ -1,0 +1,43 @@
+{{ if gt (len hugo.Sites) 1 }}
+{{- $homeTranslations := dict .Site.Language.Name .Site.Home -}}
+{{- range .Site.Home.Translations -}}
+  {{- $homeTranslations = merge $homeTranslations (dict .Language.Name .) -}}
+{{- end -}}
+{{- $pageTranslations := dict .Site.Language.Name . -}}
+{{- range .Translations -}}
+  {{- $pageTranslations = merge $pageTranslations (dict .Language.Name .) -}}
+{{- end -}}
+{{- $currentPath := strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink -}}
+
+<div class="menu-languages">
+  <input type="checkbox" class="hidden toggle" id="languages-control" />
+  <label for="languages-control" class="languages-label languages-toggle">
+    <a role="button" class="languages-root">
+      <i class="icon-globe"></i>
+      <span>{{ .Site.Language.Label }}</span>
+    </a>
+    <i class="icon-chevron-down languages-arrow"></i>
+  </label>
+  <ul>
+    {{ range hugo.Sites }}{{ with index $homeTranslations .Language.Name }}
+    {{- $destination := .RelPermalink -}}
+    {{- $absoluteDestination := .Permalink -}}
+    {{- with index $pageTranslations .Language.Name -}}
+      {{- $destination = .RelPermalink -}}
+      {{- $absoluteDestination = .Permalink -}}
+    {{- else -}}
+      {{- if not $.IsPage -}}
+        {{- $destination = printf "%s%s" .RelPermalink $currentPath -}}
+        {{- $absoluteDestination = printf "%s%s" .Permalink $currentPath -}}
+      {{- end -}}
+    {{- end -}}
+    <li class="languages-label">
+      <a href="{{ cond hugo.IsMultihost $absoluteDestination $destination }}"
+          onclick="this.href += window.location.search + window.location.hash">
+        {{ .Language.Label }}
+      </a>
+    </li>
+    {{ end }}{{ end }}
+  </ul>
+</div>
+{{ end }}
